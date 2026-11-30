@@ -1,0 +1,168 @@
+# EARNED — Forge app manifest (P0 skeleton)
+# Sources: developer.atlassian.com manifest references for rovo:agent,
+# rovo:mcp, action, webtrigger; blueprint §10.4 (sketch, adapted to the
+# verified syntax). The `smoke` webtrigger is a P0-only test harness and is
+# REMOVED before submission (see docs/p0-smoke-report.md).
+modules:
+  jira:globalPage:
+    - key: earned-dashboard
+      title: EARNED
+      resource: dashboard
+      resolver:
+        function: resolver
+
+  trigger:
+    - key: trigger-issue-updated
+      function: on-issue-updated
+      events:
+        - avi:jira:updated:issue
+
+  scheduledTrigger:
+    - key: nightly-sweep
+      function: sweep
+      interval: hour
+
+  action:
+    - key: propose-estimate
+      name: Propose estimate
+      function: action-propose
+      actionVerb: CREATE
+      description: Record an estimate forecast with a stated confidence.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to estimate, for example PROJ-123.
+        storyPoints:
+          title: Estimate
+          type: number
+          required: true
+          description: Proposed story points on the scale 1, 2, 3, 5, 8, 13, 21.
+        confidence:
+          title: Confidence 0..1
+          type: number
+          required: true
+          description: Probability the estimate is within one scale step of the final team value.
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Short reason for the estimate, at most two sentences.
+    - key: earned-get-license
+      name: Get license status
+      function: action-license
+      actionVerb: GET
+      description: Return the agent's current license level and evidence.
+      inputs:
+        agentLabel:
+          title: Agent label
+          type: string
+          required: false
+          description: Label of the agent whose license is requested; defaults to earned-estimator.
+
+  rovo:agent:
+    - key: earned-estimator
+      name: EARNED Estimator
+      description: Estimates story points and states calibrated confidence. Never
+        writes estimates directly.
+      prompt: resource:prompts;estimator.md
+      conversationStarters:
+        - Estimate this issue
+      actions:
+        - propose-estimate
+        - earned-get-license
+
+  rovo:mcp:
+    - key: earned-mcp
+      name: EARNED MCP
+      tools:
+        - earned-get-license
+
+  webtrigger:
+    - key: smoke-trigger
+      function: smoke
+      urlFormat: v2
+      response:
+        type: dynamic
+
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: on-issue-updated
+      handler: index.onIssueUpdated
+    - key: sweep
+      handler: index.sweep
+    - key: action-propose
+      handler: index.actionPropose
+    - key: action-license
+      handler: index.actionLicense
+    - key: smoke
+      handler: index.smoke
+
+resources:
+  - key: dashboard
+    path: static/dashboard
+  - key: prompts
+    path: prompts
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+app:
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: earned
+    description: Autonomy licence for AI agents on Jira — estimate story points, earn trust.
+    keywords:
+      - story-points
+      - estimation
+      - license
+  storage:
+    entities:
+      - name: forecast
+        attributes:
+          agentLabel:
+            type: string
+          issueKey:
+            type: string
+          points:
+            type: integer
+          confidence:
+            type: float
+          status:
+            type: string
+          created:
+            type: float
+        indexes:
+          - name: by-agent
+            partition:
+              - agentLabel
+            range:
+              - created
+          - name: by-issue
+            partition:
+              - issueKey
+            range:
+              - created
+      - name: smoke
+        attributes:
+          kind:
+            type: string
+          ref:
+            type: string
+          payload:
+            type: string
+          created:
+            type: float
+        indexes:
+          - name: by-kind
+            partition:
+              - kind
+            range:
+              - created
+  id: ari:cloud:ecosystem::app/7483259f-da0c-424c-a346-e02e2595d902
