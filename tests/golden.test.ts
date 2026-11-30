@@ -29,4 +29,11 @@ describe('wilsonLower', () => {
   it('is below the observed rate', () => {
     expect(wilsonLower(0.8, 50)).toBeLessThan(0.8);
   });
+  it('rejects invalid inputs (review finding: no silent garbage bounds)', () => {
+    expect(() => wilsonLower(1.5, 20)).toThrow(/phat/);
+    expect(() => wilsonLower(-0.1, 20)).toThrow(/phat/);
+    expect(() => wilsonLower(0.7, 20, 0)).toThrow(/z/);
+    expect(() => wilsonLower(0.7, 20, -1.64)).toThrow(/z/);
+    expect(() => wilsonLower(0.7, Number.NaN)).toThrow(/n/);
+  });
 });
