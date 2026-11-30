@@ -130,32 +130,21 @@ Status: FAILED (exchange failed 3× — MCP bonus cut per blueprint; core app un
 
 ## S7 — Install from ANOTHER site/account via the distribution link
 
-Status: PENDING (likely blocked — no second Atlassian site/account)
-- Distribution is created in the developer console (no Forge CLI command).
-- No second site exists: one demo site per developer account; Tuan's other
-  account (achrival007@gmail.com) has no Atlassian site. Needs a decision.
+Status: PASS (verified 30 Nov 23:10 WIB)
+- Path taken: contributor install, NOT the distribution link (the link does not exist — production is not deployed and Distribution status is "Not sharing"; the lighter contributor path was chosen by Tuan 22:54).
+- achrival007@gmail.com added as app contributor (role Viewer) in the developer console 22:57 ("Contributor added — Achmad Rival can now access your app", total contributors 2).
+- CLI install as achrival007: `forge install --site one-atlas-fytu.atlassian.net --environment development` → "Install in Jira complete!" (22:57). Site 2: one-atlas-fytu.atlassian.net, ACTIVE, expires 2027-02-28.
+- NOTE (corrected 23:12): the Forge CLI holds ONE login globally (credentials in ~/.local/share, NOT per XDG_CONFIG_HOME) — logging in as achrival007 at 22:24 replaced aceharival's CLI login. The two earlier "install as aceharival" failures (22:50) actually ran as achrival007 before the contributor was added. The aceharival CLI login is currently lost (token never recorded); owner CLI actions (deploy, variables) need a fresh aceharival API token.
+- Browser test on site 2 (23:12): sign-in as achrival007 (aceharival verified to have NO access to this site), onboarding "Software development", EARNED dashboard loads (shows P0 skeleton), test issue CLSD-6 "Test forecast S7" created, Rovo "EARNED Estimator" proposed 1 story point, confidence 0.75, "Confirm selected" clicked, CLSD-6 NOT edited (SHADOW only).
+- Verified independently (not from the chat UI alone): forge logs `actionPropose recorded fc_earned-estimator_CLSD-6_1796055046841 points=1 confidence=0.75 contract=6b6cb5e71ff1` (16:10:46Z).
+- Tenant isolation (ChatGPT's raised bar): the site-2 agent reports licence status SHADOW (0/20 forecasts assessed) — it does NOT see site 1's TD-2 forecast; forecast IDs are keyed to the site-2 issue (CLSD-6); the agent only ever saw site-2 issues; the site-2 dashboard shows the generic P0 skeleton, no site-1 data. KVS webtrigger corroboration was NOT possible (SMOKE_TOKEN unreadable — CLI is logged in as achrival007/Viewer, see note above); the forge log is the authoritative record.
 
 ## Browser steps needed (parent)
 
-1. **S1 chat call:** open TD-2 on one-atlas-gyfi.atlassian.net, open Rovo
-   chat, pick the "EARNED Estimator" agent, ask it to estimate the issue.
-   I verify from `forge logs` that propose-estimate received
-   (issueKey, storyPoints, confidence). **STILL WAITING 19:55: the S1
-   browser window is stuck at the Atlassian login, waiting on its own
-   secure sign-in card — Tuan's two sign-ins went to the S6 windows and
-   did not carry over to this window. UPDATE 21:40: the S1 browser task
-   DIED (errored, no result). `forge logs -n 300 -s 2026-11-30T12:00Z`
-   shows NO propose-estimate invocation at all (only TD-1/TD-2
-   onIssueUpdated events + sweep ticks) — the Rovo call never reached
-   the app. S1 remains PENDING; retry needs a fresh browser task and one
-   more Atlassian sign-in from Tuan.**
-2. **S6 retry:** needs one more browser consent round with a fresh code,
-   using the SDK's built-in `auth()` flow (or a standard MCP client)
-   instead of the manual script. **Do NOT ask Tuan to sign in a third
-   time tonight — park until he says so.**
-3. **S7:** create the distribution link in the developer console and (if a
-   second site/account becomes available) install from it.
+1. **S1 chat call: DONE 22:07** — agent "EARNED Estimator" proposed 3 points, confidence 0.75 on TD-2; verified from forge logs + KVS. (Earlier 21:40 failure was a dead browser task; the retry succeeded.)
+2. **S6 retry:** needs one more browser consent round with a fresh code, using the SDK's built-in `auth()` flow (or a standard MCP client) instead of the manual script. **Do NOT ask Tuan to sign in a third time tonight — park until he says so.** (S6 is CUT from P0; see Cuts recorded.)
+3. **S7: DONE 23:10** — contributor path used instead of the distribution link; install + tenant-isolation test passed on site 2 (see §S7).
 
 ## Cuts recorded
 
-(none yet)
+- S6 (MCP bonus, 30 Nov 22:10): `rovo:mcp` cut from P0 after 3 failed token exchanges ("authorization_code is invalid", incl. a machine-fed retry ruling out hand-copy error). Core app unaffected (S1–S5 PASS). Possible later revisit: ONE MCP Inspector attempt before the day-5 cut-line; if it fails identically → Atlassian support.
