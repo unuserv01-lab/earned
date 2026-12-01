@@ -40,7 +40,7 @@ export async function writeLicenseChange(
   await store.saveLicense(license);
 }
 
-function licenseKey(agentId: string, categoryId: string): string {
+export function licenseKey(agentId: string, categoryId: string): string {
   return `${agentId}#${categoryId}`;
 }
 
@@ -93,5 +93,12 @@ export class InMemoryLicenseStore implements LicenseStore {
       }
     }
     return undefined;
+  }
+
+  // Test helper: all stored events for (agentId, categoryId), oldest first.
+  listEvents(agentId: string, categoryId: string): LicenseEvent[] {
+    return this.events
+      .filter((e) => e.agentId === agentId && e.categoryId === categoryId)
+      .map((e) => ({ ...e, evidence: { ...e.evidence } }));
   }
 }
