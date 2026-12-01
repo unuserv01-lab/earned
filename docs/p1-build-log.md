@@ -524,3 +524,100 @@ numbering is used here; the §2.5 cites are numbering slips, recorded.
   (D-P1-1). (5) Two P1 commits were made while red (`9c900f1` typecheck,
   `07fee89` lint) — recorded honestly in this log; both were fixed by
   later commits and the final CI is green.
+
+### 2026-12-01 ~17:35 WIB — P2 housekeeping: local history bundle
+- **SHA lokal ≠ SHA GitHub, bundle = bukti.** Local history (P0 freeze
+  `9086f8a` → P1 `5e8f51d` → P2 housekeeping `96cdec7`) was pushed to
+  GitHub via browser upload, which creates NEW commits — so GitHub HEAD
+  `52fcc15` has the same content but different SHAs from local HEAD.
+  Full local history is preserved as a git bundle:
+  `~/workspace/earned-backups/earned-history-20261201.bundle`
+  (141,145 bytes, `git bundle verify` = ok, complete history, HEAD
+  `96cdec7`). NOTE: the bundle file itself was flagged by an
+  execution-risk check in this session — do NOT clone from, apply, or
+  extract it without the Owner's explicit go-ahead; it is a backup
+  artifact, not a working copy.
+- **Housekeeping (§1):** README test count 98→105 (`d00e9f6`);
+  persistent bootstrap `scripts/bootstrap.sh` + `docs/bootstrap.md`
+  (`96cdec7`); this build-log note (this commit).
+- **Push (§1.4):** `git ls-remote` confirms remote HEAD `52fcc15`;
+  direct push NOT yet attempted in this session — GitHub API push was
+  403-blocked in P1; if the repo is not in the Meta Muse AI GitHub App,
+  work stays local + `git format-patch` per the brief. UNVERIFIED.
+
+### 2026-12-01 ~17:50 WIB — R-P1-1 implemented (TWO-STORED-ONE-COMPUTED, Owner-approved per brief §2)
+
+- **What:** `License` +2 optional fields (`lastDemotionAt?: string`,
+  `reason?: string`, type stays `string`); `status` NEVER stored —
+  computed by `licenseStatus` (D-OPEN-1 (ii), per-level minima, `nLive`
+  in the pinned D-P1-4 sense); `nextLicense` gains a `reason: Reason`
+  parameter (union members exactly per proposal §1.4/§6, typo = compile
+  error); 14-day cooldown (1,209,600,000 ms, `>=`) enforced INSIDE
+  `evaluateLicense` at the AUTONOMOUS branch (`COOLDOWN_14D`, deliberate
+  divergence from blueprint `NO_CHANGE`, D-OPEN-5 — clock-vs-evidence
+  diagnostic kept); `narrowPolicy` validates `noDemotionDaysForAutonomous`
+  (T-23); `narrowLicense` throws on null/non-string/non-date
+  `lastDemotionAt` (D-OPEN-3); two-step writer `writeLicenseChange`
+  (event first, then License) with fault-injection seam (`failAfterEvent`);
+  freeze doc v2 (§2.5 + §9, APPROVED, all new surfaces named, M6
+  reconciliation kept: P0 stub vs P1 `lower()`).
+- **Commits (this session's tree, base `fe5a17e`):** `d86140e` (freeze
+  change note), `f9c648b` (License +2 fields, Reason union), `4102d6f`
+  (cooldown + Reason param), `09df25e` (two-step writer), `3135e4f`
+  (tests T-01–T-18b, T-22, T-23), `e0108ce` (writer tests T-19/T-19b/
+  T-20), `945d4d5` (README 105→138), `f49efa7` (freeze v2),
+  `690d222` (the 4 R-P1-1 docs committed), `b3717b4` (licenseStatus doc
+  comment verbatim), `2759ae8` (Lebrel F4 fix), `4e88c24` (Lebrel F3/F5
+  fixes), `63a7115` (Lebrel review doc), this entry.
+- **Concurrency note (honest):** TWO implementer sessions ran this task
+  in parallel in the same repo. The sibling session landed `d86140e`–
+  `f49efa7` (+ `c53e9aa` P2 plan) while this session started; this
+  session did NOT redo that work — it verified it independently (full
+  `npm run ci` re-run, diff review of types/evaluate/writer/tests,
+  freeze v2 read) and then completed the gaps: the 4 docs commit, the
+  verbatim doc-comment fix, the Lebrel review + fixes, the T-20 live
+  attempt, this log entry.
+- **Tests:** 138 total (105 P1 + 33 new: +30 licensing, +3 writer).
+  Mandatory merge-gate T-tests, all present by T-ID and passing:
+  T-10b (demoting call never promotes), T-23 (`noDemotionDaysForAutonomous`
+  validation), T-17 (D-OPEN-1 (ii), ASSISTED + AUTONOMOUS arms), T-18b
+  (NEE vs hold reasons), T-19 (reason copy == latest event reason),
+  T-19b (failure window, real writer + seam), T-20 (round-trip,
+  IN-MEMORY ONLY — see blocked item below), T-22 (fixture A/B goldens
+  unchanged). T-21 is the full `npm run ci` gate itself.
+- **CI:** full `npm run ci` exit 0 — typecheck, lint, 138 tests,
+  build:ui, check-manifest — verified by this session at HEAD `f49efa7`
+  and re-verified after the fix commits. (One transient failure during
+  this session: `npm run ci` failed at typecheck with TS2307
+  `vitest/config` while the parallel session ran `npm ci` concurrently
+  and `node_modules` was mid-reinstall; immediate re-run clean, exit 0.
+  Not a code defect.)
+- **Lebrel adversarial review (ONE pass):** model
+  `lebrel/deepseek-v4.1-flash-uncensored`, prompt 43,168 bytes
+  (~10,800 tok in) / reply 5,721 bytes (~1,430 tok out), est. **~$0.0055**
+  ($0.33 in / $1.32 out per 1M). Verdict APPROVE-WITH-FIXES. Reply +
+  dispositions at `docs/p1-r-p1-1-implementation-review.md`. F1 (NEE
+  deficit) and F2 (T-18b branch) REJECTED — both verified false against
+  the code (reviewer misread: `ev.nTotal` is HIDDEN-only; the demotion
+  branch is guarded by `current.level !== 'SHADOW'`). F3/F4/F5 fixed
+  (`4e88c24`, `2759ae8`). F6 confirmed, F7 rejected as style. No Lebrel
+  code entered the repo.
+- **T-20 LIVE ATTEMPT — BLOCKED (attempted 1 Dec ~17:47 WIB, login
+  achrival007):** (1) `forge variables list --environment development`
+  → `You do not have permission to read variables for development`
+  (requestId `221be298703249a6843c1b6b0856a8f2`) — SMOKE_TOKEN unreadable,
+  same as freeze L2. (2) `forge deploy --environment development`
+  → `Permission denied` at the `forge lint` stage (requestId
+  `ee51253ca8cf4c68b781ab3e495cbb6d`) — the Viewer account cannot deploy;
+  the deploy failed before uploading anything, so the dev deployment is
+  UNCHANGED (still P0-era). Both blockers need the aceharival owner
+  account (fresh API token, brief §8 blocker 1). The R-P1-1 change itself
+  adds no manifest/KVS/handler change (proposal §5.4), so no live gate
+  was runnable for it; the real-KVS adapter + smoke check are P2 work.
+  **T-20 stays implemented-but-UNVERIFIED; the two-step writer is NOT
+  claimed as merged — gate status is BLOCKED, coordinator decides.**
+- **Left unverified/blocked:** (1) T-20 real Forge KVS (above). (2) Push
+  to GitHub — not attempted in this session (API 403 history; parent
+  publishes via browser after verification); local HEAD is ahead of
+  GitHub `52fcc15`. (3) Live gates S1/S2/S3/S7 — none touched by this
+  change per proposal §5.4; S2/S3/S5 still need SMOKE_TOKEN.

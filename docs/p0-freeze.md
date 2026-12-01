@@ -1,7 +1,9 @@
 # EARNED P0 — Frozen Interfaces
 
 **Status: P0 FROZEN, awaiting Owner approval.**
-**Freeze date:** 30 Nov 2026 (WIB). **Freeze document version:** 1.
+**Freeze date:** 30 Nov 2026 (WIB). **Freeze document version:** 2
+(1 Dec 2026 — License R-P1-1, approved by the Owner per
+`BRIEF_MUSE_EARNED_P2.md` §2, Rev 2 TWO-STORED-ONE-COMPUTED).
 **App version:** `0.1.0` (`package.json`); the resolver reports `0.1.0-p0`
 (`src/index.ts:22`, hardcoded — see §7 flag F12).
 
@@ -211,13 +213,22 @@ table is aspirational; P1/P2 must add them).
   `ref===0 → bs===0 ? 0 : -Infinity`. Golden values in comments.
 - `src/core/scoring/wilson.ts`: `wilsonLower(phat, n, z = 1.64): number`;
   `n<=0 → 0`. Golden: `wilsonLower(0.7, 20, 1.64) ≈ 0.516745`.
-- `src/core/domain/types.ts` (81 lines): `Mode = 'shadow' | 'backtest' |
+- `src/core/domain/types.ts`: `Mode = 'shadow' | 'backtest' |
   'live'` (note: blueprint §6 says `'live' | 'backtest' | 'fixture'` —
   P0 uses `shadow` instead of `fixture`); `Visibility`, `ForecastStatus`,
-  `Level`; `Agent {id, label, kind: 'rovo'|'mcp'|'programmatic'|'human',
-  accountId?}`; `Forecast` (includes `contractHash`, `mode`,
-  `visibility` — fields the KVS `ForecastRow` does NOT store, flag F5);
-  `OutcomeContract`; `HumanReference`; `License`; `LicenseEvent`;
+  `Level`; `Reason = 'DEMOTION_BRIER' | 'PROMOTION_ASSISTED' |
+  'PROMOTION_AUTONOMOUS' | 'NO_CHANGE' | 'COOLDOWN_14D' | 'need N more'`
+  (template literal, N = the evidence deficit; R-P1-1, freeze v2 — a typo
+  literal is a compile error); `Agent {id, label, kind:
+  'rovo'|'mcp'|'programmatic'|'human', accountId?}`; `Forecast` (includes
+  `contractHash`, `mode`, `visibility` — fields the KVS `ForecastRow` does
+  NOT store, flag F5); `OutcomeContract`; `HumanReference`; `License` —
+  v2 shape (R-P1-1): the P0/P1 fields plus `lastDemotionAt?: string` (ISO
+  8601 UTC of the most recent demotion; absent when never demoted) and
+  `reason?: string` (denormalised copy of the latest `LicenseEvent.reason`;
+  the event log is the source of truth). `status` is NEVER stored on
+  `License`; it is computed by `licenseStatus(license, policy)` (see the
+  v2 block below); `LicenseEvent`;
   `GateDecisionValue = 'ALLOW'|'HOLD'|'SHADOW_ONLY'|'REJECT'`;
   `GateDecision`.
 - `src/core/estimators/types.ts`: `Estimator {id: string; label: string;
@@ -239,6 +250,45 @@ P1 code paths until implemented):**
   ResolvedForecast[]; policy: Policy; now: Date}` and returns
   `{level, status, evidence, reason}`; P0's takes a full `License` and
   returns a `License`. P1 must pick one (flag F14).
+
+**Freeze v2 — License R-P1-1 (1 Dec 2026, Owner-approved per
+`BRIEF_MUSE_EARNED_P2.md` §2, Rev 2 TWO-STORED-ONE-COMPUTED):**
+- `License` (see `types.ts` above): +2 optional fields `lastDemotionAt?:
+  string` and `reason?: string`; `status` is never stored.
+- `nextLicense` (`evaluate.ts`, module-local, not a frozen signature)
+  gains a 5th parameter `reason: Reason`; a level decrease stamps
+  `lastDemotionAt = now.toISOString()`, otherwise the previous value is
+  preserved; `reason` is set from the parameter, never derived.
+- `evaluateLicense` (signature unchanged) now enforces the §3.6 14-day
+  rule internally: at the AUTONOMOUS branch it calls
+  `passesNoDemotionWindow(current.lastDemotionAt, now,
+  policy.evidence.noDemotionDaysForAutonomous)`; a demotion inside the
+  window holds at ASSISTED with reason `'COOLDOWN_14D'` (D-OPEN-5,
+  deliberate divergence from the blueprint `'NO_CHANGE'` literal — the
+  clock-vs-evidence diagnostic is kept). The five return paths pass
+  `'DEMOTION_BRIER'` / `'PROMOTION_ASSISTED'` /
+  `'PROMOTION_AUTONOMOUS'` / `'NO_CHANGE'` / `'need N more'` (N = the
+  deficit). The old "caller MUST check passesNoDemotionWindow" comment is
+  deleted; the precondition is now enforced here.
+- `licenseStatus(license, policy): 'OK' | 'NOT_ENOUGH_EVIDENCE'`
+  (exported from core, pure): D-OPEN-1 (ii) per-level minima — SHADOW /
+  ASSISTED: `n < minForAssisted` → NEE; AUTONOMOUS: `nLive <
+  minLiveForAutonomous` → NEE. Callers must display `updatedAt` with the
+  result (proposal A7).
+- `narrowPolicy` validates `noDemotionDaysForAutonomous` as an integer ≥
+  1 (T-23); `narrowLicense` rejects null / non-string / non-date
+  `lastDemotionAt` and non-string `reason` (D-OPEN-3).
+- Two-step license writer (`src/adapters/storage/licenseWriter.ts`):
+  `LicenseStore` seam + `writeLicenseChange` (event first, then License)
+  with a fault-injection hook; in-memory implementation for tests. The
+  real Forge KVS implementation is P2 work (T-20 against real KVS is a
+  P2 gate, UNVERIFIED).
+- M6 reconciliation (proposal §3.2): in P0 `evaluateLicense` was a stub
+  that threw on call, so no demotion could occur in P0; in P1 it is
+  implemented, with `lower()` as the sole demotion path
+  (`evaluate.ts:287` at this HEAD; `:328` at P1 HEAD `5e8f51d`) — the two
+  versions must not be conflated. Hence every pre-change license
+  correctly carries `lastDemotionAt: undefined` (never demoted).
 
 **Jira client (`src/adapters/jira/client.ts`, all via `api.asApp().requestJira`):**
 `listProjects()`, `getIssue(issueKey)`, `getChangelog(issueKey)`
@@ -591,6 +641,42 @@ interface in a P1 commit.
 - v1 — 30 Nov 2026: initial freeze (code `22ad425`, docs `12d1978`,
   GitHub `e264c8c`). S1–S3 + S7 PASS, S6 CUT, CI green (local + GitHub
   Actions run #18 per parent verification).
+
+- v2 change note (R-P1-1) — APPROVED 1 Dec 2026 by the Owner (Tuan, via
+  `BRIEF_MUSE_EARNED_P2.md` §2; Rev 2, TWO-STORED-ONE-COMPUTED). The code
+  change follows in this series; §2.5 is updated and the freeze-document
+  version bumps v1→v2 in the closing `freeze: License R-P1-1 — v2` commit.
+  - New surfaces: `License` type +2 optional fields (`lastDemotionAt?:
+    string`, `reason?: string`); `nextLicense` arity +1 (5th parameter
+    `reason: Reason` union — a typo literal is a compile error); new
+    exported pure helper `licenseStatus(license, policy)` — `status` is
+    NEVER stored, computed only.
+  - Ratified decisions: D-OPEN-1 = (ii) per-level minima (SHADOW/ASSISTED:
+    `n < minForAssisted` → NEE; AUTONOMOUS: `nLive <
+    minLiveForAutonomous` → NEE); D-OPEN-2 = 24-hour periods (existing
+    `passesNoDemotionWindow` semantics, inclusive `>=`); D-OPEN-3 = throw
+    on null `lastDemotionAt`; D-OPEN-5 = `'COOLDOWN_14D'` — DELIBERATE
+    divergence from the blueprint `'NO_CHANGE'` literal; the
+    clock-vs-evidence diagnostic is kept (a cooldown hold is
+    distinguishable from an evidence hold).
+  - Behaviour change: an ASSISTED agent whose evidence passes the
+    AUTONOMOUS conditions but whose `lastDemotionAt` is within 14 days now
+    HOLDS at ASSISTED (reason `'COOLDOWN_14D'`) instead of being promoted
+    to AUTONOMOUS by `evaluateLicense`; the 14-day rule is now enforced
+    INSIDE `evaluateLicense` (it was caller-enforced via
+    `passesNoDemotionWindow`, D-P1-3).
+  - Also: `narrowPolicy` now validates `noDemotionDaysForAutonomous` as
+    an integer ≥ 1 (T-23); a two-step license writer (event first, then
+    License) with a fault-injection seam is added in
+    `src/adapters/storage/licenseWriter.ts` for the T-19/T-19b invariant
+    (the real Forge KVS implementation is P2 work, not this change).
+  - Live gates touched: NONE by this change (no handler, no manifest, no
+    KVS change — proposal §5.4).
+
+- v2 — 1 Dec 2026: License R-P1-1 (see change note above); §2.5 updated to
+  the new License shape; freeze-document version v1→v2. Local `npm ci` +
+  `npm run ci` exit 0, 138 tests. Live gates touched: NONE. Not pushed
+  (push route undecided).
 
 ---
 *P0 FROZEN, awaiting Owner approval.*
