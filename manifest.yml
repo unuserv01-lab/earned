@@ -138,6 +138,22 @@ app:
             type: string
           created:
             type: float
+          rationale:
+            type: string
+          contractHash:
+            type: string
+          visibility:
+            type: string
+          mode:
+            type: string
+          resolvedAt:
+            type: float
+          outcome:
+            type: string
+          naivePoints:
+            type: float
+          voidReason:
+            type: string
         indexes:
           - name: by-agent
             partition:
@@ -149,6 +165,96 @@ app:
               - issueKey
             range:
               - created
+      - name: license
+        attributes:
+          agentId:
+            type: string
+          categoryId:
+            type: string
+          level:
+            type: string
+          n:
+            type: integer
+          nLive:
+            type: integer
+          hitRate:
+            type: float
+          wilsonLow:
+            type: float
+          brier:
+            type: float
+          bss:
+            type: float
+          naiveHit:
+            type: float
+          updatedAt:
+            type: string
+          lastDemotionAt:
+            type: string
+          reason:
+            type: string
+      - name: license-event
+        attributes:
+          agentId:
+            type: string
+          categoryId:
+            type: string
+          from:
+            type: string
+          to:
+            type: string
+          reason:
+            type: string
+          evidence:
+            type: string
+          createdAt:
+            type: string
+        indexes:
+          - name: by-agent
+            partition:
+              - agentId
+            range:
+              - createdAt
+      - name: gate-decision
+        attributes:
+          forecastId:
+            type: string
+          decision:
+            type: string
+          reasons:
+            type: string
+          claimConfidence:
+            type: float
+          provenHitRate:
+            type: float
+          createdAt:
+            type: string
+        indexes:
+          - name: by-forecast
+            partition:
+              - forecastId
+            range:
+              - createdAt
+      - name: contract
+        attributes:
+          categoryId:
+            type: string
+          version:
+            type: integer
+          scale:
+            type: string
+          tolerance:
+            type: integer
+          resolution:
+            type: string
+          finalValueSource:
+            type: string
+          ttlDays:
+            type: integer
+          requireEmptyFieldAtLock:
+            type: boolean
+          lockedAt:
+            type: string
       - name: smoke
         attributes:
           kind:

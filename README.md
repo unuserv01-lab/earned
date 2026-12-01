@@ -24,7 +24,7 @@ P1 (pure-TypeScript core) — IMPLEMENTED: Fibonacci scale helpers,
 canonical contract lock, scoring (Brier / Wilson / BSS / ECE / Spearman),
 licensing engine (`evaluateLicense`, `computeEvidence`), autonomy gate
 (`gate`, deterministic holdout), snapshot replay + leakage tests, kNN and
-naive-median estimators. All pure TypeScript, no Forge imports; 138 tests
+naive-median estimators. All pure TypeScript, no Forge imports; 172 tests
 green (105 P1 + 33 R-P1-1: T-01–T-18b, T-22, T-23 in licensing, T-19/T-19b/
 T-20 in the license writer). See `docs/p1-build-log.md` for the per-commit evidence trail.
 
