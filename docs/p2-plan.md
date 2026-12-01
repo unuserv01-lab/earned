@@ -131,8 +131,8 @@ none exist in P0 — freeze §2.4):
 | Entity | Key | Attributes | Indexes |
 |--------|-----|-------------|---------|
 | `license` | `agentId#categoryId` (same format as `licenseKey()` in `licenseWriter.ts`) | `agentId, categoryId, level, n, nLive, hitRate?, wilsonLow?, brier?, bss?, naiveHit?, updatedAt, lastDemotionAt?, reason?` | — (key lookup) |
-| `licenseEvent` | `le_<agentId>_<epoch-ms>_<short-random>` | `agentId, categoryId, from, to, reason, evidence` (JSON string — KVS has no nested-object attribute type), `createdAt` | `by-agent` (partition `agentId`, range `createdAt`) |
-| `gateDecision` | `gd_<decision-id>` (the content-addressed id `gate()` already returns) | `forecastId, decision, reasons` (JSON string), `claimConfidence, provenHitRate?, createdAt` | `by-forecast` (partition `forecastId`, range `createdAt`) |
+| `license-event` | `le_<agentId>_<epoch-ms>_<short-random>` | `agentId, categoryId, from, to, reason, evidence` (JSON string — KVS has no nested-object attribute type), `createdAt` | `by-agent` (partition `agentId`, range `createdAt`) |
+| `gate-decision` | `gd_<decision-id>` (the content-addressed id `gate()` already returns) | `forecastId, decision, reasons` (JSON string), `claimConfidence, provenHitRate?, createdAt` | `by-forecast` (partition `forecastId`, range `createdAt`) |
 | `contract` | `contractHash` (hex) | full locked body: `categoryId, version, scale` (JSON string), `tolerance, resolution, finalValueSource, ttlDays, requireEmptyFieldAtLock, lockedAt` | — (key lookup) |
 
 **Decisions to pin in P2 (record in `docs/p1-build-log.md` style, D-P2-…):**
@@ -487,7 +487,7 @@ What P1 delivered (freeze v2, verified at HEAD `f49efa7`):
 1. **Implement `KvsLicenseStore implements LicenseStore`** on Forge KVS
    (new file `src/adapters/storage/kvsLicenseStore.ts`, or inside `ledger.ts`
    if the coordinator prefers one storage module — decide at implementation
-   time, record the choice). It uses the `license` + `licenseEvent` entities
+   time, record the choice). It uses the `license` + `license-event` entities
    from §2b, the `agentId#categoryId` key, and the same `stripUndefined`
    sparse-attribute rule. It must NOT import anything from `src/core`
    (adapters wrap Forge; core stays pure — blueprint §4.1).
