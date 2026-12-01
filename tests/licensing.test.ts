@@ -7,6 +7,7 @@ import {
   evaluateLicense,
   gate,
   isHoldout,
+  licenseStatus,
   passesNoDemotionWindow,
   type EvaluateInput,
   type GateForecast,
@@ -366,5 +367,333 @@ describe('gate', () => {
     expect(() => gate(gf({ confidence: 1.5 }), lic('AUTONOMOUS'), PROVEN)).toThrow();
     expect(() => gate(gf({}), lic('AUTONOMOUS'), {})).toThrow();
     expect(() => gate(gf({}), { ...lic('AUTONOMOUS'), level: 'GOD' } as unknown as License, PROVEN)).toThrow();
+  });
+});
+
+// R-P1-1 (freeze v2): lastDemotionAt + reason stored on License, status
+// computed via licenseStatus, 14-day cooldown enforced inside
+// evaluateLicense. Tests T-01–T-18b, T-22, T-23 (proposal §6). T-19/T-19b/
+// T-20 live in tests/license-writer.test.ts; T-21 is the full `npm run ci`
+// gate itself (no test to write — the suite must stay green).
+
+describe('R-P1-1 lastDemotionAt / reason / licenseStatus', () => {
+  const T = new Date('2026-12-01T00:00:00.000Z'); // fixed demotion instant
+
+  function runAt(current: License, resolved: ResolvedForecast[], now: Date): License {
+    return evaluateLicense({ current, resolved, policy: defaultPolicy, now });
+  }
+
+  // Demotion fixture (same shape as the P1 demotion test): 10 early hits
+  // @0.8, then 5 hits + 5 misses @0.9. Last 10: 5/5 @0.9 -> meanBrier
+  // 0.41 >= ref10 0.25, r10 0.5 in (0.05, 0.95).
+  function demotionRows(): ResolvedForecast[] {
+    const rows: ResolvedForecast[] = [];
+    for (let i = 0; i < 10; i++) {
+      rows.push({ ...mk(i, true, 0.8, 5), resolvedAt: '2026-11-29T10:00:00.000Z' });
+    }
+    for (let i = 10; i < 15; i++) rows.push(mk(i, true, 0.9, 5));
+    for (let i = 15; i < 20; i++) rows.push(mk(i, false, 0.9, 5));
+    return rows;
+  }
+
+  // T-10b fixture: triggers the demotion branch AND would pass
+  // passesAutonomous on the full set. First 10: hits @0.95 (naive
+  // misses); last 10: 6 hits / 4 misses @0.5 (r10 0.6, meanBrier10 0.25
+  // >= ref10 0.24). Full set: hitRate 0.8, BSS 0.2109375, wilsonLow
+  // 0.622203 vs naive 0.3 + 0.05, nLive 20 — verified by scratch run.
+  function demotionAndPromotableRows(): ResolvedForecast[] {
+    const rows: ResolvedForecast[] = [];
+    for (let i = 0; i < 10; i++) rows.push(mk(i, true, 0.95, 1));
+    for (let i = 10; i < 16; i++) rows.push(mk(i, true, 0.5, 5));
+    for (let i = 16; i < 20; i++) rows.push(mk(i, false, 0.5, 5));
+    return rows;
+  }
+
+  it('T-01 demotion sets lastDemotionAt to now', () => {
+    const out = runAt(lic('AUTONOMOUS'), demotionRows(), T);
+    expect(out.level).toBe('ASSISTED');
+    expect(out.lastDemotionAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(out.reason).toBe('DEMOTION_BRIER');
+  });
+
+  it('T-02 demotion overwrites a stale lastDemotionAt', () => {
+    const current = { ...lic('AUTONOMOUS'), lastDemotionAt: '2026-01-01T00:00:00.000Z' };
+    const out = runAt(current, demotionRows(), T);
+    expect(out.level).toBe('ASSISTED');
+    expect(out.lastDemotionAt).toBe('2026-12-01T00:00:00.000Z');
+  });
+
+  it('T-03 demotion from ASSISTED sets lastDemotionAt', () => {
+    const out = runAt(lic('ASSISTED'), demotionRows(), T);
+    expect(out.level).toBe('SHADOW');
+    expect(out.lastDemotionAt).toBe('2026-12-01T00:00:00.000Z');
+  });
+
+  it('T-04 promotion preserves an existing lastDemotionAt', () => {
+    const current = { ...lic('SHADOW'), lastDemotionAt: '2026-01-01T00:00:00.000Z' };
+    const out = runAt(current, fixtureA(), NOW);
+    expect(out.level).toBe('ASSISTED');
+    expect(out.lastDemotionAt).toBe('2026-01-01T00:00:00.000Z');
+    expect(out.reason).toBe('PROMOTION_ASSISTED');
+  });
+
+  it('T-05 promotion with undefined lastDemotionAt stays undefined', () => {
+    const out = runAt(lic('SHADOW'), fixtureA(), NOW);
+    expect(out.level).toBe('ASSISTED');
+    expect(out.lastDemotionAt).toBeUndefined();
+  });
+
+  it('T-06 cooldown blocks promotion at T+13d', () => {
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-12-01T00:00:00.000Z' };
+    const out = runAt(current, fixtureB(), new Date('2026-12-14T00:00:00.000Z'));
+    expect(out.level).toBe('ASSISTED');
+    expect(out.reason).toBe('COOLDOWN_14D');
+    expect(out.lastDemotionAt).toBe('2026-12-01T00:00:00.000Z');
+  });
+
+  it('T-07 cooldown boundary T+14d minus 1ms blocks', () => {
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-12-01T00:00:00.000Z' };
+    const out = runAt(current, fixtureB(), new Date('2026-12-14T23:59:59.999Z'));
+    expect(out.level).toBe('ASSISTED');
+    expect(out.reason).toBe('COOLDOWN_14D');
+  });
+
+  it('T-08 cooldown boundary T+14d exactly allows', () => {
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-12-01T00:00:00.000Z' };
+    const out = runAt(current, fixtureB(), new Date('2026-12-15T00:00:00.000Z'));
+    expect(out.level).toBe('AUTONOMOUS');
+    expect(out.reason).toBe('PROMOTION_AUTONOMOUS');
+  });
+
+  it('T-09 cooldown expired T+15d allows', () => {
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-12-01T00:00:00.000Z' };
+    const out = runAt(current, fixtureB(), new Date('2026-12-16T00:00:00.000Z'));
+    expect(out.level).toBe('AUTONOMOUS');
+    expect(out.reason).toBe('PROMOTION_AUTONOMOUS');
+  });
+
+  it('T-10 cooldown uses the LATEST demotion only', () => {
+    // 14d after the FIRST demotion (1 Dec) but 9d after the second (20 Dec).
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-12-20T00:00:00.000Z' };
+    const out = runAt(current, fixtureB(), new Date('2026-12-29T00:00:00.000Z'));
+    expect(out.level).toBe('ASSISTED');
+    expect(out.reason).toBe('COOLDOWN_14D');
+  });
+
+  it('T-10b a demoting call does not also promote', () => {
+    const rows = demotionAndPromotableRows();
+    // Setup guard: the full set WOULD pass the AUTONOMOUS gate.
+    const ev = computeEvidence(rows, defaultPolicy);
+    expect(ev.nLive).toBeGreaterThanOrEqual(15);
+    expect(ev.wilsonLow).toBeGreaterThanOrEqual((ev.naiveHitRate as number) + 0.05);
+    expect(ev.bss as number).toBeGreaterThanOrEqual(0.05);
+    // And the demotion predicate itself holds on the last 10 rows (the
+    // latest resolvedAt; rows are built in ascending resolvedAt order, as
+    // evaluateLicense sorts them): 6 hits / 4 misses @0.5 -> r10 0.6,
+    // meanBrier10 0.25 >= ref10 0.24 (Lebrel R-P1-1 review F3).
+    const last10 = rows.slice(-10);
+    const r10 = last10.filter((f) => f.hit).length / last10.length;
+    const meanBrier10 = last10.reduce((sum, f) => sum + f.brier, 0) / last10.length;
+    expect(r10).toBeCloseTo(0.6, 10);
+    expect(meanBrier10).toBeCloseTo(0.25, 10);
+    expect(meanBrier10).toBeGreaterThanOrEqual(r10 * (1 - r10));
+    const out = runAt(lic('AUTONOMOUS'), rows, T);
+    expect(out.level).toBe('ASSISTED'); // demoted, NOT promoted
+    expect(out.lastDemotionAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(out.reason).toBe('DEMOTION_BRIER');
+  });
+
+  it('T-11 undefined lastDemotionAt allows promotion (legacy path)', () => {
+    const out = runAt(lic('ASSISTED'), fixtureB(), NOW);
+    expect(out.level).toBe('AUTONOMOUS');
+  });
+
+  it('T-12 null lastDemotionAt throws', () => {
+    const current = { ...lic('ASSISTED'), lastDemotionAt: null } as unknown as License;
+    expect(() => runAt(current, fixtureB(), NOW)).toThrow(/lastDemotionAt/);
+  });
+
+  it('T-13 invalid lastDemotionAt string throws', () => {
+    for (const bad of ['not-a-date', '']) {
+      const current = { ...lic('ASSISTED'), lastDemotionAt: bad };
+      expect(() => runAt(current, fixtureB(), NOW)).toThrow(/lastDemotionAt/);
+    }
+  });
+
+  it('T-14 future lastDemotionAt blocks promotion', () => {
+    // Demotion timestamp 1d AFTER now (clock skew or bug): the arithmetic
+    // yields a negative difference, < 14d, so promotion is blocked.
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-12-02T00:00:00.000Z' };
+    const out = runAt(current, fixtureB(), new Date('2026-12-01T00:00:00.000Z'));
+    expect(out.level).toBe('ASSISTED');
+    expect(out.reason).toBe('COOLDOWN_14D');
+  });
+
+  it('T-15 status NOT_ENOUGH_EVIDENCE for SHADOW below minimum', () => {
+    const out = run(lic('SHADOW'), fixtureA().slice(0, 5));
+    expect(out.level).toBe('SHADOW');
+    expect(out.n).toBe(5);
+    expect(out.reason).toBe('need 15 more');
+    expect(licenseStatus(out, defaultPolicy)).toBe('NOT_ENOUGH_EVIDENCE');
+    expect(licenseStatus({ ...lic('SHADOW'), n: 5 }, defaultPolicy)).toBe('NOT_ENOUGH_EVIDENCE');
+  });
+
+  it('T-16 status OK when evidence sufficient (computed, never stored)', () => {
+    const out = run(lic('SHADOW'), fixtureA());
+    expect(out.level).toBe('ASSISTED');
+    expect(licenseStatus(out, defaultPolicy)).toBe('OK');
+    expect('status' in out).toBe(false); // status is computed only, never stored
+  });
+
+  it('T-17 status for ASSISTED below minimum (D-OPEN-1 (ii))', () => {
+    expect(licenseStatus({ ...lic('ASSISTED'), n: 10, nLive: 10 }, defaultPolicy)).toBe(
+      'NOT_ENOUGH_EVIDENCE',
+    );
+    expect(licenseStatus({ ...lic('ASSISTED'), n: 25, nLive: 20 }, defaultPolicy)).toBe('OK');
+  });
+
+  it('T-17 status for AUTONOMOUS below live minimum (D-OPEN-1 (ii))', () => {
+    expect(licenseStatus({ ...lic('AUTONOMOUS'), n: 25, nLive: 10 }, defaultPolicy)).toBe(
+      'NOT_ENOUGH_EVIDENCE',
+    );
+    expect(licenseStatus({ ...lic('AUTONOMOUS'), n: 25, nLive: 20 }, defaultPolicy)).toBe('OK');
+    // (ii) checks nLive only for AUTONOMOUS: n = 16 with nLive = 16 is OK,
+    // where option (iii) (minForAssisted on n) would report NEE.
+    expect(licenseStatus({ ...lic('AUTONOMOUS'), n: 16, nLive: 16 }, defaultPolicy)).toBe('OK');
+  });
+
+  it('T-18 demotion reason is DEMOTION_BRIER', () => {
+    expect(runAt(lic('AUTONOMOUS'), demotionRows(), T).reason).toBe('DEMOTION_BRIER');
+  });
+
+  it('T-18 promotion SHADOW->ASSISTED reason is PROMOTION_ASSISTED', () => {
+    expect(run(lic('SHADOW'), fixtureA()).reason).toBe('PROMOTION_ASSISTED');
+  });
+
+  it('T-18 promotion ASSISTED->AUTONOMOUS reason is PROMOTION_AUTONOMOUS', () => {
+    expect(run(lic('ASSISTED'), fixtureB()).reason).toBe('PROMOTION_AUTONOMOUS');
+  });
+
+  it('T-18 evidence-hold reason is NO_CHANGE', () => {
+    // SHADOW, nTotal 20 but BSS < 0 (confidence 0.8): hold, not NEE.
+    const a2 = fixtureA().map((f) => ({
+      ...f,
+      confidence: 0.8,
+      brier: (0.8 - (f.hit ? 1 : 0)) ** 2,
+    }));
+    const out = run(lic('SHADOW'), a2);
+    expect(out.level).toBe('SHADOW');
+    expect(out.reason).toBe('NO_CHANGE');
+  });
+
+  it('T-18 cooldown-hold reason is COOLDOWN_14D, distinct from NO_CHANGE', () => {
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-12-01T00:00:00.000Z' };
+    const out = runAt(current, fixtureB(), new Date('2026-12-14T00:00:00.000Z'));
+    expect(out.level).toBe('ASSISTED');
+    expect(out.reason).toBe('COOLDOWN_14D');
+    expect(out.reason).not.toBe('NO_CHANGE');
+  });
+
+  it('T-18 NEE reason is the deficit (need N more)', () => {
+    expect(run(lic('SHADOW'), fixtureA().slice(0, 5)).reason).toBe('need 15 more');
+    expect(run(lic('SHADOW'), []).reason).toBe('need 20 more');
+  });
+
+  it('T-18b reason distinguishes branches nextLicense cannot', () => {
+    // (a) SHADOW, nTotal 5 -> NEE; (b) SHADOW, nTotal 25 but failing
+    // passesAssisted -> hold. Same level out, different reasons.
+    const a = run(lic('SHADOW'), fixtureA().slice(0, 5));
+    const bRows = [
+      ...fixtureA().map((f) => ({
+        ...f,
+        confidence: 0.8,
+        brier: (0.8 - (f.hit ? 1 : 0)) ** 2,
+      })),
+      ...Array.from({ length: 5 }, (_, i) => mk(100 + i, false, 0.8, 5)),
+    ];
+    const b = run(lic('SHADOW'), bRows);
+    expect(a.level).toBe('SHADOW');
+    expect(b.level).toBe('SHADOW');
+    expect(b.n).toBe(25);
+    expect(a.reason).toBe('need 15 more');
+    expect(b.reason).toBe('NO_CHANGE');
+    expect(a.reason).not.toBe(b.reason);
+  });
+
+  it('T-22 fixture A golden is unchanged by the R-P1-1 fields', () => {
+    const out = run(lic('SHADOW'), fixtureA());
+    expect(out.level).toBe('ASSISTED');
+    expect(out.n).toBe(20);
+    expect(out.nLive).toBe(20);
+    expect(out.hitRate).toBeCloseTo(0.85, 10);
+    expect(out.wilsonLow).toBeCloseTo(0.678762, 5);
+    expect(out.brier).toBeCloseTo(0.1275, 10);
+    expect(out.bss).toBeCloseTo(0, 10);
+    expect(out.naiveHit).toBeCloseTo(0.55, 10);
+    expect(out.lastDemotionAt).toBeUndefined();
+    expect(out.reason).toBe('PROMOTION_ASSISTED');
+  });
+
+  it('T-22 fixture B golden is unchanged by the R-P1-1 fields', () => {
+    const out = run(lic('ASSISTED'), fixtureB());
+    expect(out.level).toBe('AUTONOMOUS');
+    expect(out.n).toBe(20);
+    expect(out.nLive).toBe(20);
+    expect(out.hitRate).toBeCloseTo(0.9, 10);
+    expect(out.wilsonLow).toBeCloseTo(0.738933, 5);
+    expect(out.brier).toBeCloseTo(0.02725, 10);
+    expect(out.bss).toBeCloseTo(0.697222, 5);
+    expect(out.naiveHit).toBeCloseTo(0.5, 10);
+    expect(out.lastDemotionAt).toBeUndefined();
+    expect(out.reason).toBe('PROMOTION_AUTONOMOUS');
+  });
+
+  it('T-23 narrowPolicy rejects bad noDemotionDaysForAutonomous', () => {
+    const variants: Array<[string, unknown]> = [
+      ['0', 0],
+      ['negative', -1],
+      ['non-integer', 14.5],
+      ['non-number', '14'],
+    ];
+    for (const [label, value] of variants) {
+      const policy = {
+        ...defaultPolicy,
+        evidence: { ...defaultPolicy.evidence, noDemotionDaysForAutonomous: value },
+      };
+      expect(
+        () => evaluateLicense({ current: lic('SHADOW'), resolved: [], policy, now: NOW }),
+        label,
+      ).toThrow(/noDemotionDaysForAutonomous/);
+    }
+    // Missing entirely: also throws.
+    const missingEvidence = { ...defaultPolicy.evidence } as unknown as Record<string, unknown>;
+    delete missingEvidence.noDemotionDaysForAutonomous;
+    expect(() =>
+      evaluateLicense({
+        current: lic('SHADOW'),
+        resolved: [],
+        policy: { ...defaultPolicy, evidence: missingEvidence },
+        now: NOW,
+      }),
+    ).toThrow(/noDemotionDaysForAutonomous/);
+    // Positive control: a valid value is accepted AND used (7-day window:
+    // a demotion 8 days ago no longer blocks).
+    const shortWindow = {
+      ...defaultPolicy,
+      evidence: { ...defaultPolicy.evidence, noDemotionDaysForAutonomous: 7 },
+    };
+    const current = { ...lic('ASSISTED'), lastDemotionAt: '2026-11-22T00:00:00.000Z' };
+    const out = evaluateLicense({
+      current,
+      resolved: fixtureB(),
+      policy: shortWindow,
+      now: new Date('2026-11-30T00:00:00.000Z'),
+    });
+    expect(out.level).toBe('AUTONOMOUS');
+  });
+
+  it('rejects a non-string reason on the current license (R-P1-1 narrowing)', () => {
+    const bad = { ...lic('SHADOW'), reason: 42 } as unknown as License;
+    expect(() => run(bad, [])).toThrow(/reason/);
   });
 });
