@@ -7,10 +7,11 @@
 //   reason} is implemented inside the frozen License shape (level +
 //   evidence numbers). The verdict is derivable from (old level, new
 //   level, n).
-// - D-P1-3: the 14-day no-demotion rule cannot be verified from the frozen
-//   inputs (no demotion history) — see passesNoDemotionWindow() and
-//   reopen proposal R-P1-1. P2 must check LicenseEvent history before
-//   treating an AUTONOMOUS promotion as valid.
+// - D-P1-3 (resolved by R-P1-1, freeze v2): the 14-day no-demotion rule is
+//   now enforced INSIDE evaluateLicense — License carries lastDemotionAt
+//   and evaluateLicense calls passesNoDemotionWindow() on it at the
+//   AUTONOMOUS branch. Previously the rule could not be verified from the
+//   frozen inputs (no demotion history) and the caller had to check.
 // - D-P1-4: live = mode 'live' OR 'shadow' (live-origin); counting (K3)
 //   is by visibility HIDDEN only.
 // - D-P1-7: promotion requires a naive baseline; without naivePoints the
@@ -31,6 +32,7 @@ import type {
   License,
   Level,
   Mode,
+  Reason,
   Visibility,
 } from '../domain/types';
 import { defaultPolicy, type Policy } from '../../config/policy.default';
@@ -151,7 +153,9 @@ function narrowPolicy(policy: unknown): Policy {
   }
   // Count/threshold fields must be usable as counts: a demotionWindow of 0
   // would silently disable demotion, a minForAssisted of 0 would promote
-  // on no evidence (review finding). wilsonZ must be a positive z-score.
+  // on no evidence (review finding), and a noDemotionDaysForAutonomous
+  // of 0 would silently disable the 14-day rule (T-23). wilsonZ must be
+  // a positive z-score.
   const ev = policy.evidence as Record<string, unknown>;
   const posInt = (key: string): void => {
     const v = ev[key];
@@ -163,6 +167,7 @@ function narrowPolicy(policy: unknown): Policy {
   posInt('minLiveForAutonomous');
   posInt('demotionWindow');
   posInt('eceMinN');
+  posInt('noDemotionDaysForAutonomous');
   if (typeof ev.wilsonZ !== 'number' || ev.wilsonZ <= 0) {
     throw new Error('evaluateLicense: policy.evidence.wilsonZ must be positive');
   }
@@ -183,6 +188,17 @@ function narrowLicense(license: unknown): License {
   }
   if (license.level !== 'SHADOW' && license.level !== 'ASSISTED' && license.level !== 'AUTONOMOUS') {
     throw new Error("evaluateLicense: current.level must be 'SHADOW', 'ASSISTED' or 'AUTONOMOUS'");
+  }
+  // lastDemotionAt (R-P1-1): absent means never demoted (§3.3); a present
+  // value must be a string parsing to a valid date. null / non-string /
+  // non-date is corrupt input and throws (fail-closed, §3.5, D-OPEN-3).
+  if (license.lastDemotionAt !== undefined) {
+    if (typeof license.lastDemotionAt !== 'string' || Number.isNaN(Date.parse(license.lastDemotionAt))) {
+      throw new Error('evaluateLicense: current.lastDemotionAt must be an ISO date string');
+    }
+  }
+  if (license.reason !== undefined && typeof license.reason !== 'string') {
+    throw new Error('evaluateLicense: current.reason must be a string');
   }
   return license as unknown as License;
 }
@@ -230,10 +246,10 @@ export function computeEvidence(resolved: ResolvedForecast[], policy: Policy): E
   return { nTotal, nLive, hitRate, wilsonLow, naiveHitRate, brier: meanBrier, brierRef, bss: bssValue, ece: eceValue };
 }
 
-// The §3.6 no-demotion rule, factored out because evaluateLicense cannot
-// see demotion history from its frozen inputs (D-P1-3). The caller (P2)
-// must pass the agent's last demotion time from LicenseEvent history.
-// Returns true when a promotion is allowed on this rule.
+// The §3.6 no-demotion rule (D-P1-3, resolved by R-P1-1): evaluateLicense
+// calls this internally with current.lastDemotionAt at the AUTONOMOUS
+// branch. The helper stays exported so callers and tests can check the
+// window directly. Returns true when a promotion is allowed on this rule.
 export function passesNoDemotionWindow(
   lastDemotionAt: string | undefined,
   now: Date,
@@ -244,6 +260,29 @@ export function passesNoDemotionWindow(
   if (Number.isNaN(last)) throw new Error('passesNoDemotionWindow: lastDemotionAt is not a date');
   return now.getTime() - last >= days * 24 * 60 * 60 * 1000;
 }
+
+// Computed license status (R-P1-1, D-OPEN-1 option (ii)): each level is
+// checked against its own entry minimum — SHADOW/ASSISTED against
+// minForAssisted on n, AUTONOMOUS against minLiveForAutonomous on nLive
+// (nLive in the pinned D-P1-4 sense: the License row already carries it).
+// `status` is NEVER stored; callers compute it with this helper. caller
+// wajib menampilkan `updatedAt` bersama hasil — the counts on a stored row
+// are a snapshot from the last evaluation, so the verdict is only
+// meaningful together with the row's `updatedAt` (proposal A7).
+export function licenseStatus(
+  license: License,
+  policy: Policy,
+): 'OK' | 'NOT_ENOUGH_EVIDENCE' {
+  return license.level === 'SHADOW' && license.n < policy.evidence.minForAssisted
+    ? 'NOT_ENOUGH_EVIDENCE'
+    : license.level === 'ASSISTED' && license.n < policy.evidence.minForAssisted
+      ? 'NOT_ENOUGH_EVIDENCE'
+      : license.level === 'AUTONOMOUS' && license.nLive < policy.evidence.minLiveForAutonomous
+        ? 'NOT_ENOUGH_EVIDENCE'
+        : 'OK';
+}
+
+const LEVEL_ORDER: Record<Level, number> = { SHADOW: 0, ASSISTED: 1, AUTONOMOUS: 2 };
 
 function lower(level: Level): Level {
   return level === 'AUTONOMOUS' ? 'ASSISTED' : 'SHADOW';
@@ -267,8 +306,21 @@ function passesAutonomous(ev: Evidence, policy: Policy): boolean {
   );
 }
 
-function nextLicense(current: License, level: Level, ev: Evidence, now: Date): License {
-  return {
+function nextLicense(
+  current: License,
+  level: Level,
+  ev: Evidence,
+  now: Date,
+  reason: Reason,
+): License {
+  // A level decrease IS a demotion: stamp it. Otherwise preserve the
+  // previous demotion time (including undefined — a promotion never
+  // invents a demotion timestamp). The reason comes from the caller as
+  // the branch literal; it cannot be derived here — the NEE path and the
+  // SHADOW-hold path (and the cooldown-hold and the evidence-hold at
+  // ASSISTED) reach this function with no other distinguishing
+  // information, and this function sees no policy (B1).
+  const out: License = {
     agentId: current.agentId,
     categoryId: current.categoryId,
     level,
@@ -283,7 +335,14 @@ function nextLicense(current: License, level: Level, ev: Evidence, now: Date): L
     bss: ev.bss ?? undefined,
     naiveHit: ev.naiveHitRate ?? undefined,
     updatedAt: now.toISOString(),
+    reason,
   };
+  if (LEVEL_ORDER[level] < LEVEL_ORDER[current.level]) {
+    out.lastDemotionAt = now.toISOString();
+  } else if (current.lastDemotionAt !== undefined) {
+    out.lastDemotionAt = current.lastDemotionAt;
+  }
+  return out;
 }
 
 export function evaluateLicense(input: EvaluateInput): License {
@@ -302,7 +361,7 @@ export function evaluateLicense(input: EvaluateInput): License {
 
   // Not enough evidence: SHADOW with too few counted forecasts (§3.6).
   if (current.level === 'SHADOW' && ev.nTotal < policy.evidence.minForAssisted) {
-    return nextLicense(current, 'SHADOW', ev, now);
+    return nextLicense(current, 'SHADOW', ev, now, `need ${policy.evidence.minForAssisted - ev.nTotal} more`);
   }
 
   // Demotion first (blueprint §7): the last `demotionWindow` live forecasts
@@ -325,7 +384,7 @@ export function evaluateLicense(input: EvaluateInput): License {
     if (r10 > 0.05 && r10 < 0.95) {
       const meanBrier10 = last10.reduce((sum, f) => sum + f.brier, 0) / last10.length;
       if (meanBrier10 >= r10 * (1 - r10)) {
-        return nextLicense(current, lower(current.level), ev, now);
+        return nextLicense(current, lower(current.level), ev, now, 'DEMOTION_BRIER');
       }
     }
     // Degenerate window (r10 ≤ 0.05 or ≥ 0.95): BSS is n/a (§3.4), so no
@@ -334,22 +393,26 @@ export function evaluateLicense(input: EvaluateInput): License {
 
   // Promotion, one level per call (§5.5 state machine).
   if (current.level === 'SHADOW' && passesAssisted(ev, policy)) {
-    return nextLicense(current, 'ASSISTED', ev, now);
+    return nextLicense(current, 'ASSISTED', ev, now, 'PROMOTION_ASSISTED');
   }
-  // Promotion to AUTONOMOUS has a precondition evaluateLicense cannot see
-  // from its frozen inputs: "no demotion in the last 14 days" (§3.6).
-  // The caller MUST check passesNoDemotionWindow() with the agent's
-  // lastDemotionAt from LicenseEvent history BEFORE acting on this
-  // promotion; a promotion returned here is invalid without that check
-  // (D-P1-3; reopen proposal R-P1-1 would carry lastDemotionAt on the
-  // License so this function can enforce it itself). The level transition
-  // itself is the demotion/promotion signal: a level decrease IS a
-  // demotion, a level increase IS a promotion, a level unchanged IS a
-  // hold (D-P1-2) — no separate status field exists on the frozen type.
+  // Promotion to AUTONOMOUS is gated on the 14-day no-demotion rule
+  // (§3.6), enforced HERE from current.lastDemotionAt (R-P1-1, D-P1-3):
+  // a demotion inside the window holds the agent at ASSISTED with the
+  // 'COOLDOWN_14D' reason, distinct from an evidence hold ('NO_CHANGE',
+  // D-OPEN-5). A missing lastDemotionAt (never demoted) passes (§3.3).
   if (current.level === 'ASSISTED' && passesAutonomous(ev, policy)) {
-    return nextLicense(current, 'AUTONOMOUS', ev, now);
+    if (
+      !passesNoDemotionWindow(
+        current.lastDemotionAt,
+        now,
+        policy.evidence.noDemotionDaysForAutonomous,
+      )
+    ) {
+      return nextLicense(current, 'ASSISTED', ev, now, 'COOLDOWN_14D');
+    }
+    return nextLicense(current, 'AUTONOMOUS', ev, now, 'PROMOTION_AUTONOMOUS');
   }
-  return nextLicense(current, current.level, ev, now);
+  return nextLicense(current, current.level, ev, now, 'NO_CHANGE');
 }
 
 // Autonomy gate — blueprint §3.8. Frozen signature (freeze doc §2.5):
