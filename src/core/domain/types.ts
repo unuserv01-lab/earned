@@ -5,6 +5,19 @@ export type Visibility = 'HIDDEN' | 'VISIBLE';
 export type ForecastStatus = 'PENDING' | 'RESOLVED' | 'VOID' | 'SUPERSEDED';
 export type Level = 'SHADOW' | 'ASSISTED' | 'AUTONOMOUS';
 
+// Reason for a License row: the branch of evaluateLicense that produced it
+// (blueprint §7 literals) plus the cooldown literal ratified by R-P1-1
+// (D-OPEN-5). The NEE deficit is `need ${number} more`. nextLicense takes
+// this union, so a typo literal is a compile error (brief §2 condition 1).
+// The stored License.reason field stays `string` for forward-compat.
+export type Reason =
+  | 'DEMOTION_BRIER'
+  | 'PROMOTION_ASSISTED'
+  | 'PROMOTION_AUTONOMOUS'
+  | 'NO_CHANGE'
+  | 'COOLDOWN_14D'
+  | `need ${number} more`;
+
 export interface Agent {
   id: string;
   label: string;
@@ -55,6 +68,14 @@ export interface License {
   bss?: number;
   naiveHit?: number;
   updatedAt: string;
+  /** ISO 8601 UTC timestamp of the most recent demotion (level decrease).
+      Absent (undefined) when the agent has never been demoted. Read by
+      evaluateLicense to enforce the §3.6 14-day rule. */
+  lastDemotionAt?: string;
+  /** Denormalised copy of the latest LicenseEvent.reason. Source of truth
+      is the event log; this copy is written by nextLicense from the branch
+      taken (§1.4) and by the P2 writer together with the event (§2.2). */
+  reason?: string;
 }
 
 export interface LicenseEvent {
