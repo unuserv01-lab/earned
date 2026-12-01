@@ -235,10 +235,20 @@ export function computeEvidence(resolved: ResolvedForecast[], policy: Policy): E
       `computeEvidence: ${missingNaive.length} of ${counted.length} counted forecasts lack naivePoints (same-set baseline required, blueprint §3.5)`,
     );
   }
+  // Guard the empty-set case: an evidence set with no counted forecasts
+  // must yield null (omitted from the License), never NaN. The other
+  // rates are all guarded (hitRate / meanBrier / brierRef / ece); this
+  // one was not — and NaN survives `?? undefined` in nextLicense, then
+  // serialises to null in Forge KVS, which rejects the whole License
+  // write ("Value for attribute naiveHit cannot be null", live 1 Dec:
+  // TD-2's P0 row was resolved-but-uncounted, nTotal hit 0, the write
+  // failed and no License row was stored).
   const naiveHitRate =
-    counted.filter((f) =>
-      isHit(f.naivePoints as number, f.finalPoints, policy.category.scale, policy.category.tolerance),
-    ).length / nTotal;
+    nTotal > 0
+      ? counted.filter((f) =>
+          isHit(f.naivePoints as number, f.finalPoints, policy.category.scale, policy.category.tolerance),
+        ).length / nTotal
+      : null;
   const eceValue =
     nTotal >= policy.evidence.eceMinN
       ? ece(counted.map((f) => ({ confidence: f.confidence, hit: f.hit })))
