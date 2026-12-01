@@ -6,11 +6,12 @@
 //
 // Usage: GET <webtrigger-url>?token=...&check=<name>[&params...]
 //   check=ping | projects | create-project | create-issue | issue |
-//         changelog | fields | write | transitions | done |
-//         trigger-markers | kvs-write | kvs-query | kvs-count
+//         changelog | fields | write | transitions | done | transition |
+//         trigger-markers | kvs-write | kvs-query | kvs-count | license
 import type { WebTriggerRequest, WebTriggerResponse } from '@forge/api';
 import kvs, { Sort } from '@forge/kvs';
 import { defaultPolicy } from '../config/policy.default';
+import type { License } from '../core/domain/types';
 import {
   createIssue,
   createTeamProject,
@@ -223,6 +224,38 @@ export async function smoke(req: WebTriggerRequest): Promise<WebTriggerResponse>
         return json(200, { ok: true, transitionedVia: done.name, to: done.to?.name });
       }
 
+      case 'transition': {
+        // P0-only helper for the S4 re-test: move an issue to any status
+        // by target status NAME ('To Do') or category KEY ('new').
+        const issueKey = qp(params, 'issueKey');
+        const to = qp(params, 'to');
+        if (!issueKey || !to) {
+          return json(400, { ok: false, error: 'issueKey and to required' });
+        }
+        const res = (await listTransitions(issueKey)) as {
+          transitions?: Array<{
+            id: string;
+            name: string;
+            to?: { name?: string; statusCategory?: { key?: string } };
+          }>;
+        };
+        const wanted = to.toLowerCase();
+        const match = (res.transitions ?? []).find(
+          (t) =>
+            t.to?.name?.toLowerCase() === wanted ||
+            t.to?.statusCategory?.key?.toLowerCase() === wanted,
+        );
+        if (!match) {
+          return json(200, {
+            ok: false,
+            error: `no transition to '${to}'`,
+            transitions: res.transitions,
+          });
+        }
+        await doTransition(issueKey, match.id);
+        return json(200, { ok: true, transitionedVia: match.name, to: match.to?.name });
+      }
+
       case 'trigger-markers': {
         const issueKey = qp(params, 'issueKey');
         const markers = await listSmokeMarkers('trigger', 100);
@@ -280,6 +313,24 @@ export async function smoke(req: WebTriggerRequest): Promise<WebTriggerResponse>
           cursor = page.nextCursor;
         } while (cursor && count < 5000);
         return json(200, { ok: true, count, ms: Date.now() - t0 });
+      }
+
+      case 'license': {
+        // T-20-real read: returns the stored License row verbatim plus an
+        // explicit absent-vs-null answer for lastDemotionAt (the gate
+        // asserts the key is ABSENT, never null, on a never-demoted agent).
+        const agent = qp(params, 'agent') ?? 'earned-estimator';
+        const category = qp(params, 'category') ?? defaultPolicy.category.id;
+        const row = await kvs.entity<License>('license').get(`${agent}#${category}`);
+        if (row === undefined) return json(200, { ok: true, found: false });
+        return json(200, {
+          ok: true,
+          found: true,
+          row,
+          hasLastDemotionAt: 'lastDemotionAt' in row,
+          lastDemotionAtIsNull: (row as unknown as Record<string, unknown>).lastDemotionAt === null,
+          hasReason: 'reason' in row,
+        });
       }
 
       default:
