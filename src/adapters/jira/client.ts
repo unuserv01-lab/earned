@@ -59,6 +59,43 @@ export async function listFields(query: string): Promise<unknown> {
   return call('GET', route`/rest/api/3/field/search?${params}`);
 }
 
+// JQL search (P2, plan §2c step 7): closed issues for the naive
+// baseline. Uses the current `/rest/api/3/search/jql` endpoint (POST).
+// UNVERIFIED against the live dev site until the §2g live run: the
+// endpoint path, parameters, and response shape are per the public
+// Atlassian docs, not yet proven on this site. Callers must treat a
+// shape mismatch as a fail-closed error, never as empty history.
+export interface JqlSearchResult {
+  issues: Array<{ key: string; fields: Record<string, unknown> }>;
+  total?: number;
+}
+
+export async function searchIssuesJql(
+  jql: string,
+  fields: string[],
+  maxResults = 50,
+): Promise<JqlSearchResult> {
+  const res = (await call('POST', route`/rest/api/3/search/jql`, {
+    jql,
+    fields,
+    maxResults,
+  })) as { issues?: unknown; total?: unknown };
+  if (!Array.isArray(res.issues)) {
+    throw new Error('searchIssuesJql: unexpected response shape (no issues array)');
+  }
+  const issues = res.issues.map((raw) => {
+    if (typeof raw !== 'object' || raw === null) {
+      throw new Error('searchIssuesJql: unexpected issue shape');
+    }
+    const issue = raw as { key?: unknown; fields?: unknown };
+    if (typeof issue.key !== 'string' || typeof issue.fields !== 'object' || issue.fields === null) {
+      throw new Error('searchIssuesJql: unexpected issue shape (key/fields)');
+    }
+    return { key: issue.key, fields: issue.fields as Record<string, unknown> };
+  });
+  return { issues, total: typeof res.total === 'number' ? res.total : undefined };
+}
+
 export async function listTransitions(issueKey: string): Promise<unknown> {
   return call('GET', route`/rest/api/3/issue/${issueKey}/transitions`);
 }
