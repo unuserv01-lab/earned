@@ -78,7 +78,7 @@ function issueTypeOf(issue: { fields: Record<string, unknown> }): string | undef
   return (issue.fields.issuetype as { name?: string } | undefined)?.name;
 }
 
-function toResolved(row: ForecastRow): ResolvedForecast {
+export function toResolved(row: ForecastRow): ResolvedForecast {
   const outcome = row.outcome ?? { finalPoints: row.points, hit: false, brier: 0 };
   return {
     issueKey: row.issueKey,

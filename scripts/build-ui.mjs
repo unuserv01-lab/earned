@@ -1,7 +1,61 @@
-// P0 UI check: the dashboard is a static page (no build step yet — the real
-// React dashboard lands in P3). This script just proves the entry file exists.
-import { statSync } from 'node:fs';
+// P3 dashboard — real build (F8).
+//
+// `tsc` alone cannot ship this UI: @forge/bridge is CommonJS, and a
+// browser <script> cannot load a bare CJS specifier. The build therefore
+// bundles src/dashboard-ui/main.ts with esbuild — the esbuild binary
+// already present in node_modules as a transitive dependency of vitest
+// (no new package installed, no bundler config beyond this file).
+// Type-checking is separate: `npm run typecheck` runs the root
+// tsconfig plus tsconfig.ui.json (DOM lib for main.ts).
+import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
 
-const file = new URL('../static/dashboard/index.html', import.meta.url);
-const st = statSync(file);
-console.log(`dashboard entry OK: ${st.size} bytes`);
+const TAB_IDS = ['tab-licenses', 'tab-backtest', 'tab-approvals', 'tab-reality-check'];
+const RESOLVER_METHODS = ['getLicenses', 'getBacktest', 'getApprovals', 'getRealityCheck'];
+const MIN_BYTES = 10 * 1024;
+
+// Build stamp: sha256 of the UI sources (first 12 hex chars), NOT a
+// timestamp — a timestamp would make every CI run rewrite app.js with
+// a new stamp and leave the tree dirty forever. The stamp changes
+// exactly when the UI source changes.
+const stampHash = createHash('sha256');
+for (const f of ['src/dashboard-ui/main.ts', 'src/dashboard-ui/render.ts']) {
+  stampHash.update(readFileSync(new URL(`../${f}`, import.meta.url)));
+}
+const stamp = stampHash.digest('hex').slice(0, 12);
+await build({
+  entryPoints: ['src/dashboard-ui/main.ts'],
+  bundle: true,
+  outfile: 'static/dashboard/app.js',
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2022'],
+  banner: { js: `/* EARNED dashboard build ${stamp} */` },
+  logLevel: 'silent',
+});
+
+// Verify the output: exists, non-trivial, carries the four tab ids and
+// the four resolver method names (i.e. the real @forge/bridge invoke
+// calls survived bundling), and the shell references it.
+const outPath = new URL('../static/dashboard/app.js', import.meta.url);
+const out = readFileSync(outPath, 'utf8');
+const size = statSync(outPath).size;
+if (size <= MIN_BYTES) {
+  throw new Error(`dashboard build too small: ${size} bytes (expected > ${MIN_BYTES})`);
+}
+for (const id of TAB_IDS) {
+  if (!out.includes(id)) throw new Error(`dashboard build missing tab id: ${id}`);
+}
+for (const method of RESOLVER_METHODS) {
+  if (!out.includes(method)) throw new Error(`dashboard build missing resolver call: ${method}`);
+}
+const shell = readFileSync(new URL('../static/dashboard/index.html', import.meta.url), 'utf8');
+for (const id of TAB_IDS) {
+  if (!shell.includes(id)) throw new Error(`dashboard shell missing tab id: ${id}`);
+}
+if (!shell.includes('app.js')) throw new Error('dashboard shell does not load app.js');
+if (!out.startsWith('/* EARNED dashboard build ')) {
+  throw new Error('dashboard build missing build stamp header');
+}
+console.log(`dashboard build OK: ${size} bytes, stamp ${stamp}`);

@@ -21,7 +21,10 @@ export type Reason =
 export interface Agent {
   id: string;
   label: string;
-  kind: 'rovo' | 'mcp' | 'programmatic' | 'human';
+  // P5: 'mcp' removed with the rovo:mcp module (S6 CUT) — no MCP tool
+  // ever created a forecast (the only MCP tool was read-only
+  // earned-get-license), so the kind could never occur.
+  kind: 'rovo' | 'programmatic' | 'human';
   accountId?: string;
 }
 

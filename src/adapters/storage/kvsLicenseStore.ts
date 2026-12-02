@@ -8,7 +8,7 @@
 // the row key IS the event id (`le_<agentId>_<epoch-ms>_<short-random>`).
 // Must NOT import anything from src/core (adapters wrap Forge; core
 // stays pure — blueprint §4.1).
-import kvs from '@forge/kvs';
+import kvs, { Sort } from '@forge/kvs';
 import type { License, LicenseEvent } from '../../core/domain/types';
 import { licenseKey, type LicenseStore } from './licenseWriter';
 
@@ -20,6 +20,22 @@ interface LicenseEventKvsRow {
   reason: string;
   evidence: string;
   createdAt: string;
+}
+
+// P3: a listed event row carries its id (the row key) plus the parsed
+// evidence; the stored row has neither (key IS the id, evidence is a
+// JSON string).
+function fromKvsEventRow(key: string, row: LicenseEventKvsRow): LicenseEvent {
+  return {
+    id: key,
+    agentId: row.agentId,
+    categoryId: row.categoryId,
+    from: row.from as LicenseEvent['from'],
+    to: row.to as LicenseEvent['to'],
+    reason: row.reason,
+    evidence: JSON.parse(row.evidence) as Record<string, number>,
+    createdAt: row.createdAt,
+  };
 }
 
 const licenseEntity = () => kvs.entity<License>('license');
@@ -62,5 +78,43 @@ export class KvsLicenseStore implements LicenseStore {
   async getLicense(agentId: string, categoryId: string): Promise<License | undefined> {
     const row = await licenseEntity().get(licenseKey(agentId, categoryId));
     return row === undefined ? undefined : { ...row };
+  }
+
+  // P3: every License row for the category, via the `by-category`
+  // index (manifest). The index sorts by updatedAt ASC; the dashboard
+  // re-sorts earned-estimator first.
+  async listLicenses(categoryId: string): Promise<License[]> {
+    const { results } = await licenseEntity()
+      .query()
+      .index('by-category', { partition: [categoryId] })
+      .sort(Sort.ASC)
+      .limit(100)
+      .getMany();
+    return results.map((r) => ({ ...r.value }));
+  }
+
+  // P3: license-event rows for the category, newest first (the
+  // `by-category` index sorts by createdAt; evidence is parsed back
+  // from its stored JSON string, the id is the row key).
+  async listEventsByCategory(categoryId: string, limit = 100): Promise<LicenseEvent[]> {
+    const { results } = await licenseEventEntity()
+      .query()
+      .index('by-category', { partition: [categoryId] })
+      .sort(Sort.DESC)
+      .limit(limit)
+      .getMany();
+    return results.map((r) => fromKvsEventRow(r.key, r.value));
+  }
+
+  // P3: the same events for one agent only (the `by-agent` index).
+  // Kept for callers that only care about one agent's history.
+  async listEventsByAgent(agentId: string, limit = 100): Promise<LicenseEvent[]> {
+    const { results } = await licenseEventEntity()
+      .query()
+      .index('by-agent', { partition: [agentId] })
+      .sort(Sort.DESC)
+      .limit(limit)
+      .getMany();
+    return results.map((r) => fromKvsEventRow(r.key, r.value));
   }
 }

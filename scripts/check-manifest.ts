@@ -23,7 +23,7 @@ for (const h of handlers) {
 }
 
 // 2. rovo:agent actions must exist under `action:`.
-const agentBlock = manifest.split('rovo:agent:')[1]?.split('\n  rovo:mcp:')[0] ?? '';
+const agentBlock = manifest.split('rovo:agent:')[1]?.split('\n  function:')[0] ?? '';
 const agentActions = [...agentBlock.matchAll(/^\s+-\s+([\w-]+)\s*$/gm)].map((m) => m[1]);
 const actionBlock = manifest.split('\n  action:')[1]?.split('\n  rovo:agent:')[0] ?? '';
 const actionKeys = [...actionBlock.matchAll(/- key:\s*([\w-]+)/g)].map((m) => m[1]);
@@ -31,12 +31,8 @@ for (const a of agentActions) {
   if (!actionKeys.includes(a)) failures.push(`rovo:agent action ${a} is not declared under action:`);
 }
 
-// 3. rovo:mcp tools must exist under `action:`.
-const mcpBlock = manifest.split('rovo:mcp:')[1]?.split('\n  webtrigger:')[0] ?? '';
-const mcpTools = [...mcpBlock.matchAll(/^\s+-\s+([\w-]+)\s*$/gm)].map((m) => m[1]);
-for (const t of mcpTools) {
-  if (!actionKeys.includes(t)) failures.push(`rovo:mcp tool ${t} is not declared under action:`);
-}
+// P5: check 3 (rovo:mcp tools) REMOVED with the rovo:mcp module — S6
+// was CUT 30 Nov (OAuth failed 3x); no MCP bonus is claimed.
 
 if (failures.length > 0) {
   for (const f of failures) console.error(`check-manifest FAIL: ${f}`);
@@ -44,5 +40,5 @@ if (failures.length > 0) {
 }
 console.log(
   `check-manifest OK: ${handlers.length} handlers, ${actionKeys.length} actions, ` +
-    `${agentActions.length} agent actions, ${mcpTools.length} MCP tools`,
+    `${agentActions.length} agent actions`,
 );

@@ -1,0 +1,767 @@
+{
+  "sha": "c6a8797e633df66093675d32f64e767693d93983",
+  "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/c6a8797e633df66093675d32f64e767693d93983",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2cb863e8ac86137bb9c9515d19c341c34673bd95",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/2cb863e8ac86137bb9c9515d19c341c34673bd95"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0c8a8d4ccfd91f5aa6a82c6f63d6a5147367146c",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/0c8a8d4ccfd91f5aa6a82c6f63d6a5147367146c"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b03f32e24a69d83402418248d6d389f7e53bc6f5",
+      "size": 307,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/b03f32e24a69d83402418248d6d389f7e53bc6f5"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd6e803c7f7903d2140a54bd31224ab479c60c9b",
+      "size": 36,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/dd6e803c7f7903d2140a54bd31224ab479c60c9b"
+    },
+    {
+      "path": ".prettierrc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b085675233802bd64540468c0022652a722d7431",
+      "size": 71,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/b085675233802bd64540468c0022652a722d7431"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0088cd0cb34a6b1c4fdc75f1e0637da6ccbffce",
+      "size": 1074,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/d0088cd0cb34a6b1c4fdc75f1e0637da6ccbffce"
+    },
+    {
+      "path": "NOTICE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69fab81fd1d81f8df2b863894e4d4d16a97628b5",
+      "size": 440,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/69fab81fd1d81f8df2b863894e4d4d16a97628b5"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efd6728f267fc6e82bef711b8c8469d1e3c55da9",
+      "size": 2525,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/efd6728f267fc6e82bef711b8c8469d1e3c55da9"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dd2590bf6edce9db95d6a1968356c8bf18223217",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/dd2590bf6edce9db95d6a1968356c8bf18223217"
+    },
+    {
+      "path": "docs/bootstrap.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2dee4208df0ef254037aa8221a7875bb8eec62af",
+      "size": 2452,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/2dee4208df0ef254037aa8221a7875bb8eec62af"
+    },
+    {
+      "path": "docs/p0-freeze.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0dff0f24fa48204678927a4c46fcf60b6d18dc0",
+      "size": 42452,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/d0dff0f24fa48204678927a4c46fcf60b6d18dc0"
+    },
+    {
+      "path": "docs/p0-smoke-report.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "008c483e4e09c15746a7fca751ddd6c31f96b293",
+      "size": 10557,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/008c483e4e09c15746a7fca751ddd6c31f96b293"
+    },
+    {
+      "path": "docs/p1-build-log.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc408d0e018264d7a441be74bdf9d02f4e484431",
+      "size": 40348,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/cc408d0e018264d7a441be74bdf9d02f4e484431"
+    },
+    {
+      "path": "docs/p1-lebrel-review.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad46cae52f4a4ea8ecd56052c34b29acfa18ef81",
+      "size": 14019,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/ad46cae52f4a4ea8ecd56052c34b29acfa18ef81"
+    },
+    {
+      "path": "docs/p1-r-p1-1-audit-prompt.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "461e26ce08f767fcd7c1156136dd657671cea372",
+      "size": 59378,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/461e26ce08f767fcd7c1156136dd657671cea372"
+    },
+    {
+      "path": "docs/p1-r-p1-1-deepseek-discussion.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb357184444237a9727addb31c4c0e2dab6b7020",
+      "size": 21275,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/eb357184444237a9727addb31c4c0e2dab6b7020"
+    },
+    {
+      "path": "docs/p1-r-p1-1-implementation-review.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c694297073b77b357cc6b7c43385e840029411a2",
+      "size": 8994,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/c694297073b77b357cc6b7c43385e840029411a2"
+    },
+    {
+      "path": "docs/p1-r-p1-1-lebrel-audit.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46c8a160bef9a7e53266de636c0011314bcf58b9",
+      "size": 12865,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/46c8a160bef9a7e53266de636c0011314bcf58b9"
+    },
+    {
+      "path": "docs/p1-r-p1-1-proposal.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fce5a3db83bba15876a2bd426f64d352d8a64218",
+      "size": 67288,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/fce5a3db83bba15876a2bd426f64d352d8a64218"
+    },
+    {
+      "path": "docs/p2-build-log.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ba372bb6645c3b58ed1f91415dcb370a56e7bac",
+      "size": 27252,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/5ba372bb6645c3b58ed1f91415dcb370a56e7bac"
+    },
+    {
+      "path": "docs/p2-live-verification-report.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1534245bda550e31cb479b2e05064c8bf67adc63",
+      "size": 26007,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/1534245bda550e31cb479b2e05064c8bf67adc63"
+    },
+    {
+      "path": "docs/p2-plan.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1687038653f94477be6b6f43ea9ae7f387ecb8aa",
+      "size": 40147,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/1687038653f94477be6b6f43ea9ae7f387ecb8aa"
+    },
+    {
+      "path": "docs/p2-trigger-flow-review.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2eecf16075d23f245455e323370de220409b5374",
+      "size": 12781,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/2eecf16075d23f245455e323370de220409b5374"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d9876b6c8e4ef6396698185471d54e1770a88fc",
+      "size": 494,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/2d9876b6c8e4ef6396698185471d54e1770a88fc"
+    },
+    {
+      "path": "fixtures",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4e9e72b4c7f401869a0e0bf6d7f66eb7bb873cd3",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/4e9e72b4c7f401869a0e0bf6d7f66eb7bb873cd3"
+    },
+    {
+      "path": "fixtures/sample-project",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3e6fe86787e716ebedd865b6fb27087aff024473",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/3e6fe86787e716ebedd865b6fb27087aff024473"
+    },
+    {
+      "path": "fixtures/sample-project/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3afa800e0523f941807cbc17825d10e2ee1af2cd",
+      "size": 1592,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/3afa800e0523f941807cbc17825d10e2ee1af2cd"
+    },
+    {
+      "path": "fixtures/sample-project/issues.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2251ee24c29f15b4d6d6a27c1ad3ff9ef255b86f",
+      "size": 4750,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/2251ee24c29f15b4d6d6a27c1ad3ff9ef255b86f"
+    },
+    {
+      "path": "manifest.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd53eecbcf7e710cccdf56beb5ea95d20a994e8e",
+      "size": 6745,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/cd53eecbcf7e710cccdf56beb5ea95d20a994e8e"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e12969434450a505ae1d67631eace975ec16e2d1",
+      "size": 178474,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/e12969434450a505ae1d67631eace975ec16e2d1"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdcbb1c3404c4a0feae54182c599bbc84a733a7c",
+      "size": 865,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/fdcbb1c3404c4a0feae54182c599bbc84a733a7c"
+    },
+    {
+      "path": "prompts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d50bb3bc4aae69c4f21281189979096e3a6a4fbc",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/d50bb3bc4aae69c4f21281189979096e3a6a4fbc"
+    },
+    {
+      "path": "prompts/estimator.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52befb82d334a8d68845532167e0d430383b849b",
+      "size": 741,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/52befb82d334a8d68845532167e0d430383b849b"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ab0b6d013729610c02c54780bc6ec3849f723b37",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/ab0b6d013729610c02c54780bc6ec3849f723b37"
+    },
+    {
+      "path": "scripts/bootstrap.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c3b4151e5f0f4c9a82af1c5a2da41158b47e26d",
+      "size": 3907,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/7c3b4151e5f0f4c9a82af1c5a2da41158b47e26d"
+    },
+    {
+      "path": "scripts/build-ui.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "840928b4ecb5e9843b6860118939bf130082e657",
+      "size": 349,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/840928b4ecb5e9843b6860118939bf130082e657"
+    },
+    {
+      "path": "scripts/check-manifest.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f67ce4dd296d505b3f3fee518621fd6d8f7562d3",
+      "size": 2220,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/f67ce4dd296d505b3f3fee518621fd6d8f7562d3"
+    },
+    {
+      "path": "scripts/mcp-smoke-client.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a1a44b42b19526f233454579c32c82370679982",
+      "size": 4264,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/8a1a44b42b19526f233454579c32c82370679982"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "306d0cda3c519bc82a1b25a644b8a6f21d17f9cf",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/306d0cda3c519bc82a1b25a644b8a6f21d17f9cf"
+    },
+    {
+      "path": "src/adapters",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a995c55d185dc06f3ed6e103ff3d3066aa00749a",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/a995c55d185dc06f3ed6e103ff3d3066aa00749a"
+    },
+    {
+      "path": "src/adapters/datasource",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6df827e46905ad9d0b702df7dff8773cf8c6fc08",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/6df827e46905ad9d0b702df7dff8773cf8c6fc08"
+    },
+    {
+      "path": "src/adapters/datasource/fixtureSource.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0eb8b86eba7542f3e61c2017c16ca001e08e42b",
+      "size": 4514,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/e0eb8b86eba7542f3e61c2017c16ca001e08e42b"
+    },
+    {
+      "path": "src/adapters/datasource/jiraSource.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac5f123f89afee17aa88e4c6dd33473b5f663bba",
+      "size": 4279,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/ac5f123f89afee17aa88e4c6dd33473b5f663bba"
+    },
+    {
+      "path": "src/adapters/datasource/types.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63b20a64c00f7c8d74f68d6e39002e298dfd5261",
+      "size": 1012,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/63b20a64c00f7c8d74f68d6e39002e298dfd5261"
+    },
+    {
+      "path": "src/adapters/jira",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ba8b63169f515d664d5835fe6a4114a48c2ca398",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/ba8b63169f515d664d5835fe6a4114a48c2ca398"
+    },
+    {
+      "path": "src/adapters/jira/client.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf1de5cdda1e870c718190b3923700c396c501f1",
+      "size": 4865,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/cf1de5cdda1e870c718190b3923700c396c501f1"
+    },
+    {
+      "path": "src/adapters/jira/fields.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6758dbd5f0ae4ae44d07969487a0a79b8beaa5dd",
+      "size": 1204,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/6758dbd5f0ae4ae44d07969487a0a79b8beaa5dd"
+    },
+    {
+      "path": "src/adapters/jira/jql.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a62c4db4e73c207d72e1c726d1f3597b9b240353",
+      "size": 1290,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/a62c4db4e73c207d72e1c726d1f3597b9b240353"
+    },
+    {
+      "path": "src/adapters/storage",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c72cdce38b5f6678dff8db28560915ec7e22f901",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/c72cdce38b5f6678dff8db28560915ec7e22f901"
+    },
+    {
+      "path": "src/adapters/storage/kvsLicenseStore.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "436fc69ac96b78b6af6babec7cdad6d9bbae08e2",
+      "size": 2467,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/436fc69ac96b78b6af6babec7cdad6d9bbae08e2"
+    },
+    {
+      "path": "src/adapters/storage/ledger.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b252db8b223d034a575d2fcccacc6cd35eeea08",
+      "size": 7375,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/6b252db8b223d034a575d2fcccacc6cd35eeea08"
+    },
+    {
+      "path": "src/adapters/storage/licenseWriter.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e137972c505b5480b3dd5dc83450a18599ede5c",
+      "size": 4333,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/3e137972c505b5480b3dd5dc83450a18599ede5c"
+    },
+    {
+      "path": "src/config",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "84b937122a2ad598cf6159a2b4ae86392e8a825e",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/84b937122a2ad598cf6159a2b4ae86392e8a825e"
+    },
+    {
+      "path": "src/config/policy.default.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ff5e46d718a4a0d09373a5ce3f12d4da0cbb316",
+      "size": 814,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/5ff5e46d718a4a0d09373a5ce3f12d4da0cbb316"
+    },
+    {
+      "path": "src/core",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1649c26c78b5b084e73b1f57c0bdaab6a95a203b",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/1649c26c78b5b084e73b1f57c0bdaab6a95a203b"
+    },
+    {
+      "path": "src/core/backtest",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0beacd44a7ba8ebd78cd337ed6a76034f59d8de0",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/0beacd44a7ba8ebd78cd337ed6a76034f59d8de0"
+    },
+    {
+      "path": "src/core/backtest/runner.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b041659f783443bbc419b26b75f6e31045600a53",
+      "size": 6287,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/b041659f783443bbc419b26b75f6e31045600a53"
+    },
+    {
+      "path": "src/core/backtest/snapshot.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e773e9efbde29bbf180bcaa345048a13551b5f3c",
+      "size": 5146,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/e773e9efbde29bbf180bcaa345048a13551b5f3c"
+    },
+    {
+      "path": "src/core/contract",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "39d89747b30983e9903db8a5e99debf6e90a870e",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/39d89747b30983e9903db8a5e99debf6e90a870e"
+    },
+    {
+      "path": "src/core/contract/hash.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "adb2e1f00487bdd7c96a731bc2d01e29855d4963",
+      "size": 1575,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/adb2e1f00487bdd7c96a731bc2d01e29855d4963"
+    },
+    {
+      "path": "src/core/contract/lock.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04a5813168099367ed608c704c22e7fa3da909f5",
+      "size": 3738,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/04a5813168099367ed608c704c22e7fa3da909f5"
+    },
+    {
+      "path": "src/core/domain",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "965a4049adef4c25cc4b021a73475c668ea9a461",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/965a4049adef4c25cc4b021a73475c668ea9a461"
+    },
+    {
+      "path": "src/core/domain/fibonacci.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06e515cf3c142bc87bb7ff227562b273cb36aca4",
+      "size": 1056,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/06e515cf3c142bc87bb7ff227562b273cb36aca4"
+    },
+    {
+      "path": "src/core/domain/types.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0530974c0daf39dceca7cdd7842ad870312b428a",
+      "size": 2725,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/0530974c0daf39dceca7cdd7842ad870312b428a"
+    },
+    {
+      "path": "src/core/estimators",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "869540a5ebf458ed324873d804b0bde3f106b0e6",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/869540a5ebf458ed324873d804b0bde3f106b0e6"
+    },
+    {
+      "path": "src/core/estimators/knn.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f259a22363351fc24be39308ccb916e493930c1a",
+      "size": 6424,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/f259a22363351fc24be39308ccb916e493930c1a"
+    },
+    {
+      "path": "src/core/estimators/naiveMedian.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9aa730eceab45ef54501acc390f522397637a317",
+      "size": 896,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/9aa730eceab45ef54501acc390f522397637a317"
+    },
+    {
+      "path": "src/core/estimators/types.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9803d9cbfe384c590b477ce51761ddd4508c061",
+      "size": 222,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/b9803d9cbfe384c590b477ce51761ddd4508c061"
+    },
+    {
+      "path": "src/core/licensing",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "88b20f9c0bb5aa14f915c81eaf266352c1af94b9",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/88b20f9c0bb5aa14f915c81eaf266352c1af94b9"
+    },
+    {
+      "path": "src/core/licensing/evaluate.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abcbb926f569d02d16c54e37412513fdeed52989",
+      "size": 24276,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/abcbb926f569d02d16c54e37412513fdeed52989"
+    },
+    {
+      "path": "src/core/scoring",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "92565cd95aca20ce18ddf855d7f2c871566814b2",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/92565cd95aca20ce18ddf855d7f2c871566814b2"
+    },
+    {
+      "path": "src/core/scoring/brier.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f86d6b3f563272299d3f976845c8620361e54bd",
+      "size": 492,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/3f86d6b3f563272299d3f976845c8620361e54bd"
+    },
+    {
+      "path": "src/core/scoring/calibration.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ef853883f7ced2b06800be376d2991b0cf1d3c1",
+      "size": 1275,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/4ef853883f7ced2b06800be376d2991b0cf1d3c1"
+    },
+    {
+      "path": "src/core/scoring/spearman.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "452271a78a463615cf14035e29678fe4cba2bd4d",
+      "size": 1508,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/452271a78a463615cf14035e29678fe4cba2bd4d"
+    },
+    {
+      "path": "src/core/scoring/wilson.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27d723b88dceb800b7d48086d95d55fe8c9ad0e6",
+      "size": 1072,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/27d723b88dceb800b7d48086d95d55fe8c9ad0e6"
+    },
+    {
+      "path": "src/handlers",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "db7d9bf53538ad11a29c4c7abbffab7fdd3c5786",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/db7d9bf53538ad11a29c4c7abbffab7fdd3c5786"
+    },
+    {
+      "path": "src/handlers/actions.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1717688a0219661720a2ac527153249a8d7c9c9",
+      "size": 7130,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/b1717688a0219661720a2ac527153249a8d7c9c9"
+    },
+    {
+      "path": "src/handlers/resolve.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00c1e66d7b92b8fa31c6572f855f57f1871a3298",
+      "size": 12914,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/00c1e66d7b92b8fa31c6572f855f57f1871a3298"
+    },
+    {
+      "path": "src/handlers/smoke.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5da737077fcd354864d714ca20da420db1599e98",
+      "size": 12594,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/5da737077fcd354864d714ca20da420db1599e98"
+    },
+    {
+      "path": "src/handlers/trigger.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c170773c506ba5bc8b47141250b7051331f86ee9",
+      "size": 4497,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/c170773c506ba5bc8b47141250b7051331f86ee9"
+    },
+    {
+      "path": "src/index.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "257b1c5e244ccb06dd44c965a51a2927189c6f06",
+      "size": 1309,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/257b1c5e244ccb06dd44c965a51a2927189c6f06"
+    },
+    {
+      "path": "static",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "deacae59b62c1c8ab886251e2217968e61ce6999",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/deacae59b62c1c8ab886251e2217968e61ce6999"
+    },
+    {
+      "path": "static/dashboard",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c587f4c74fae0ba15ce9ca51cbeb192248d7ece6",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/c587f4c74fae0ba15ce9ca51cbeb192248d7ece6"
+    },
+    {
+      "path": "static/dashboard/index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4790f869aafb0dda5e672bbe0af3a0e885ace0cb",
+      "size": 745,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/4790f869aafb0dda5e672bbe0af3a0e885ace0cb"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ccf89dabc3e3eda3c4d35e109085027061fd08bd",
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/trees/ccf89dabc3e3eda3c4d35e109085027061fd08bd"
+    },
+    {
+      "path": "tests/contract.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1302acfab7a4297f9680c70cb028e00bcf74054f",
+      "size": 4808,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/1302acfab7a4297f9680c70cb028e00bcf74054f"
+    },
+    {
+      "path": "tests/estimators.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca0becc586141fd80317a397732ba0ef77910d7f",
+      "size": 4502,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/ca0becc586141fd80317a397732ba0ef77910d7f"
+    },
+    {
+      "path": "tests/fibonacci.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e028e0133ecb2590b7136ced3ad63fbec2560b1c",
+      "size": 1925,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/e028e0133ecb2590b7136ced3ad63fbec2560b1c"
+    },
+    {
+      "path": "tests/golden.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "787ca86d198cb8bc089a37be30201a8e7ae42221",
+      "size": 1473,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/787ca86d198cb8bc089a37be30201a8e7ae42221"
+    },
+    {
+      "path": "tests/license-writer.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "890cb78606f0b1e9e1062185b8b2ea7413997513",
+      "size": 8544,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/890cb78606f0b1e9e1062185b8b2ea7413997513"
+    },
+    {
+      "path": "tests/licensing.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b36f1aca39e7c06d9203d3af4cf7002a44594c6",
+      "size": 30653,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/1b36f1aca39e7c06d9203d3af4cf7002a44594c6"
+    },
+    {
+      "path": "tests/p2-backtest.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fbdcbb3cc633c285c708ddc3a715823879e21dc",
+      "size": 12074,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/5fbdcbb3cc633c285c708ddc3a715823879e21dc"
+    },
+    {
+      "path": "tests/p2-ledger.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce4b4c2c7d3be65185fc6962a2f9270e7523e4f1",
+      "size": 15669,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/ce4b4c2c7d3be65185fc6962a2f9270e7523e4f1"
+    },
+    {
+      "path": "tests/p2-trigger.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f5c7042ccb258f708cc89d544cf4a82c76a2cc9",
+      "size": 36178,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/8f5c7042ccb258f708cc89d544cf4a82c76a2cc9"
+    },
+    {
+      "path": "tests/scoring.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b128da94e2cd91496ca0dd4ba9df36a2baf066b5",
+      "size": 2308,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/b128da94e2cd91496ca0dd4ba9df36a2baf066b5"
+    },
+    {
+      "path": "tests/snapshot.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "066611731fe0c170ee3f3a39c541fb97e73c44aa",
+      "size": 5865,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/066611731fe0c170ee3f3a39c541fb97e73c44aa"
+    },
+    {
+      "path": "tsconfig.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ba7f94485719260fa6cf3d5ee345f2bbdae7416",
+      "size": 397,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/6ba7f94485719260fa6cf3d5ee345f2bbdae7416"
+    },
+    {
+      "path": "vitest.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae9d630d6b22e62cc480dcf8021d4d235e85ceb1",
+      "size": 205,
+      "url": "https://api.github.com/repos/unuserv01-lab/earned/git/blobs/ae9d630d6b22e62cc480dcf8021d4d235e85ceb1"
+    }
+  ],
+  "truncated": false
+}

@@ -1,6 +1,7 @@
 // Trigger + scheduled sweep handlers (blueprint §5.2, §5.5).
-// P0: the issue-updated trigger records a marker in KVS so the smoke
-// test can prove the event arrived with its changelog.
+// P0: the issue-updated trigger records a marker in KVS (the `smoke`
+// entity — KEPT after the P5 smoke-webtrigger removal; the marker is
+// the trigger's own delivery record, and nothing reads it now).
 // P2: after the marker, a Done-category transition resolves PENDING
 // forecasts and runs licensing (resolve.ts, plan §2c); the sweep voids
 // expired forecasts and retries deferred resolutions (plan §2e).

@@ -1,0 +1,1 @@
+{"compilerOptions":{"lib":["ES2022","DOM","DOM.Iterable"],"module":"ES2022","moduleResolution":"bundler","noEmit":true},"exclude":["node_modules","dist","static"],"extends":"./tsconfig.json","include":["src/dashboard-ui/**/*"]}

@@ -41,6 +41,10 @@ export interface BacktestDeps {
 export interface BacktestResult {
   replayed: number;
   skipped: number;
+  // P4c: every skipped issue with its reason, in replay order —
+  // the Backtest tab shows this list, and the count must always equal
+  // `skipped` (pinned by T-114).
+  skippedIssues: Array<{ key: string; reason: string }>;
 }
 
 // First time the estimate field was set on this issue (earliest
@@ -94,11 +98,13 @@ export async function runBacktest(deps: BacktestDeps): Promise<BacktestResult> {
   );
   let replayed = 0;
   let skipped = 0;
+  const skippedIssues: Array<{ key: string; reason: string }> = [];
   for (const issue of issues) {
     try {
       const finalPoints = issue.finalPoints;
       if (!Number.isFinite(finalPoints) || finalPoints <= 0) {
         skipped++;
+        skippedIssues.push({ key: issue.key, reason: 'NO_FINAL_VALUE' });
         continue;
       }
       const t = cutoffForIssue(issue);
@@ -113,6 +119,7 @@ export async function runBacktest(deps: BacktestDeps): Promise<BacktestResult> {
       );
       if (earlier.length === 0) {
         skipped++;
+        skippedIssues.push({ key: issue.key, reason: 'NO_HISTORY' });
         continue;
       }
       const naivePoints = naivePredict(
@@ -151,9 +158,11 @@ export async function runBacktest(deps: BacktestDeps): Promise<BacktestResult> {
       await save(`fc_${agentLabel}_${issue.key}_${t}`, row);
       replayed++;
     } catch (e) {
-      console.log(`backtest: skipped ${issue.key}: ${(e as Error).message}`);
+      const message = (e as Error).message;
+      console.log(`backtest: skipped ${issue.key}: ${message}`);
       skipped++;
+      skippedIssues.push({ key: issue.key, reason: message.slice(0, 200) });
     }
   }
-  return { replayed, skipped };
+  return { replayed, skipped, skippedIssues };
 }

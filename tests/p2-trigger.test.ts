@@ -13,7 +13,7 @@
 // fixtureA-seeded T-49 could never promote. fixtureB + one 0.85 hit
 // promotes cleanly (BSS 0.686, Wilson 0.75 vs naive 0.52).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AGENT_LABEL, resolveDoneIssue, runSweep, type ResolutionDeps, type SweepDeps } from '../src/handlers/resolve';
+import { AGENT_LABEL, resolveDoneIssue, runSweep, toResolved, type ResolutionDeps, type SweepDeps } from '../src/handlers/resolve';
 import { buildClosedFinalsJql, effectiveDeps, onIssueUpdated } from '../src/handlers/trigger';
 import { actionLicense, actionPropose } from '../src/handlers/actions';
 import { computeEvidence, type ResolvedForecast } from '../src/core/licensing/evaluate';
@@ -586,6 +586,155 @@ describe('resolveDoneIssue (T-42–T-49)', () => {
     expect(events[0].from).toBe('SHADOW');
     expect(events[0].to).toBe('ASSISTED');
     expect(events[0].reason).toBe('PROMOTION_ASSISTED');
+  });
+});
+
+describe('resolveDoneIssue 14-day re-promotion block (T-117–T-118)', () => {
+  // fixtureB pattern, copied from T-49: 18 hits conf 0.95 (naive 5 for
+  // i<10, naive 1 otherwise), 2 misses conf 0.5 naive 5.
+  function seedFixtureB(store: FakeStore): void {
+    const base = Date.parse('2026-11-30T10:00:00.000Z');
+    const createdBase = Date.parse('2026-11-30T09:00:00.000Z');
+    for (let i = 0; i < 20; i++) {
+      const hit = i < 18;
+      store.seed(
+        `seed-${i}`,
+        mkRow({
+          issueKey: `TEST-10${i}`,
+          points: 5,
+          confidence: hit ? 0.95 : 0.5,
+          status: 'RESOLVED',
+          outcome: {
+            finalPoints: hit ? 5 : 13,
+            hit,
+            brier: (hit ? 0.95 - 1 : 0.5) ** 2,
+          },
+          naivePoints: hit ? (i < 10 ? 5 : 1) : 5,
+          created: createdBase,
+          resolvedAt: base + i * 60_000,
+        }),
+      );
+    }
+  }
+
+  async function seedDemotedLicense(
+    deps: ReturnType<typeof makeDeps>,
+    lastDemotionAt: string,
+  ): Promise<void> {
+    await deps._licenseStore.saveLicense({
+      agentId: AGENT_LABEL,
+      categoryId: CATEGORY_ID,
+      level: 'ASSISTED',
+      n: 20,
+      nLive: 20,
+      hitRate: 0.9,
+      wilsonLow: 0.738933,
+      brier: 0.02725,
+      bss: 0.697222,
+      naiveHit: 0.5,
+      lastDemotionAt,
+      reason: 'DEMOTION_BRIER',
+      updatedAt: lastDemotionAt,
+    });
+  }
+
+  // Setup guard (T-10b style): the 21-row evidence set genuinely
+  // passes AUTONOMOUS, so the only thing standing between ASSISTED and
+  // AUTONOMOUS is the cooldown. Fails loudly here if a future fixture
+  // edit changes which branch the test exercises.
+  async function assertWouldPromote(store: FakeStore, liveKey: string): Promise<void> {
+    // Only the 20 seeded RESOLVED rows count here — the live PENDING
+    // row has no naivePoints yet, so it is added by hand below (the
+    // values the resolution is about to produce) instead of through
+    // toResolved.
+    const seeded = (await store.listAllByAgent(AGENT_LABEL))
+      .filter((e) => e.row.status === 'RESOLVED')
+      .map((e) => toResolved(e.row));
+    const live: ResolvedForecast = {
+      issueKey: liveKey,
+      points: 5,
+      confidence: 0.85,
+      finalPoints: 5,
+      hit: true,
+      brier: 0.0225,
+      mode: 'live',
+      visibility: 'HIDDEN',
+      naivePoints: 5,
+      resolvedAt: NOW.toISOString(),
+      createdAt: new Date(NOW_MS - 1000).toISOString(),
+    };
+    const ev = computeEvidence([...seeded, live], defaultPolicy);
+    expect(ev.nLive).toBe(21);
+    expect(ev.wilsonLow).toBeGreaterThanOrEqual((ev.naiveHitRate ?? 0) + 0.05);
+    expect(ev.bss ?? 0).toBeGreaterThanOrEqual(0.05);
+  }
+
+  it('T-117: demotion 13 days ago -> stays ASSISTED, reason COOLDOWN_14D, row + event persisted, lastDemotionAt unchanged', async () => {
+    const store = makeStore();
+    seedFixtureB(store);
+    store.seed('fc_live', mkRow({ issueKey: 'TEST-201', points: 5, confidence: 0.85 }));
+    const deps = makeDeps(store, {
+      issues: new Map([['TEST-201', mkIssue('TEST-201', 'Done', 5)]]),
+      finals: [5, 5, 8, 3, 5],
+    });
+    await seedDemotedLicense(deps, '2026-11-18T00:00:00.000Z'); // NOW - 13d
+    await assertWouldPromote(store, 'TEST-201');
+    const out = await resolveDoneIssue('TEST-201', deps);
+    expect(out.resolved).toBe(1);
+    expect(out.licenseLevel).toBe('ASSISTED');
+    expect(out.licenseReason).toBe('COOLDOWN_14D');
+    expect(out.error).toBeUndefined();
+    // The resolution itself succeeded — only the promotion was blocked.
+    expect(store.get('fc_live')?.status).toBe('RESOLVED');
+    expect(store.get('fc_live')?.naivePoints).toBe(5);
+    const lic = await deps._licenseStore.getLicense(AGENT_LABEL, CATEGORY_ID);
+    expect(lic?.level).toBe('ASSISTED');
+    expect(lic?.reason).toBe('COOLDOWN_14D');
+    expect(lic?.lastDemotionAt).toBe('2026-11-18T00:00:00.000Z');
+    expect(lic?.n).toBe(21);
+    expect(lic?.nLive).toBe(21);
+    expect(lic?.updatedAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(lic?.hitRate).toBeCloseTo(0.904762, 5);
+    expect(lic?.wilsonLow).toBeCloseTo(0.749744, 5);
+    expect(lic?.bss).toBeCloseTo(0.686382, 5);
+    expect(lic?.naiveHit).toBeCloseTo(0.52381, 5);
+    const events = deps._licenseStore.listEvents(AGENT_LABEL, CATEGORY_ID);
+    expect(events).toHaveLength(1);
+    expect(events[0].from).toBe('ASSISTED');
+    expect(events[0].to).toBe('ASSISTED');
+    expect(events[0].reason).toBe('COOLDOWN_14D');
+  });
+
+  it('T-118: demotion exactly 14 days ago -> promotes to AUTONOMOUS, lastDemotionAt preserved', async () => {
+    const store = makeStore();
+    seedFixtureB(store);
+    store.seed('fc_live', mkRow({ issueKey: 'TEST-202', points: 5, confidence: 0.85 }));
+    const deps = makeDeps(store, {
+      issues: new Map([['TEST-202', mkIssue('TEST-202', 'Done', 5)]]),
+      finals: [5, 5, 8, 3, 5],
+    });
+    await seedDemotedLicense(deps, '2026-11-17T00:00:00.000Z'); // NOW - 14d
+    await assertWouldPromote(store, 'TEST-202');
+    const out = await resolveDoneIssue('TEST-202', deps);
+    expect(out.resolved).toBe(1);
+    expect(out.licenseLevel).toBe('AUTONOMOUS');
+    expect(out.licenseReason).toBe('PROMOTION_AUTONOMOUS');
+    expect(out.error).toBeUndefined();
+    const lic = await deps._licenseStore.getLicense(AGENT_LABEL, CATEGORY_ID);
+    expect(lic?.level).toBe('AUTONOMOUS');
+    expect(lic?.reason).toBe('PROMOTION_AUTONOMOUS');
+    expect(lic?.lastDemotionAt).toBe('2026-11-17T00:00:00.000Z');
+    expect(lic?.n).toBe(21);
+    expect(lic?.nLive).toBe(21);
+    expect(lic?.hitRate).toBeCloseTo(0.904762, 5);
+    expect(lic?.wilsonLow).toBeCloseTo(0.749744, 5);
+    expect(lic?.bss).toBeCloseTo(0.686382, 5);
+    expect(lic?.naiveHit).toBeCloseTo(0.52381, 5);
+    const events = deps._licenseStore.listEvents(AGENT_LABEL, CATEGORY_ID);
+    expect(events).toHaveLength(1);
+    expect(events[0].from).toBe('ASSISTED');
+    expect(events[0].to).toBe('AUTONOMOUS');
+    expect(events[0].reason).toBe('PROMOTION_AUTONOMOUS');
   });
 });
 

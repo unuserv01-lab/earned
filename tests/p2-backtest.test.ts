@@ -23,6 +23,7 @@ import { computeEvidence, evaluateLicense, type ResolvedForecast } from '../src/
 import { defaultPolicy } from '../src/config/policy.default';
 import type { ForecastRow } from '../src/adapters/storage/ledger';
 import type { License } from '../src/core/domain/types';
+import type { HistoricalIssue } from '../src/adapters/datasource/types';
 
 vi.mock('../src/adapters/jira/client', () => ({
   getIssue: async (issueKey: string) => ({
@@ -77,7 +78,11 @@ async function replayFixture(): Promise<Map<string, ForecastRow>> {
     },
     agentLabel: 'earned-estimator',
   });
-  expect(result).toEqual({ replayed: 8, skipped: 1 });
+  expect(result).toEqual({
+    replayed: 8,
+    skipped: 1,
+    skippedIssues: [{ key: 'SAMPLE-1', reason: 'NO_HISTORY' }],
+  });
   return rows;
 }
 
@@ -161,6 +166,72 @@ describe('backtest replay goldens (T-58)', () => {
     const resolved = [...rows.values()].map(toResolved);
     expect(() => computeEvidence(resolved, defaultPolicy)).not.toThrow();
     expect(computeEvidence(resolved, defaultPolicy).nTotal).toBe(8);
+  });
+});
+
+describe('backtest skip reasons (T-113)', () => {
+  it('T-113: each skip path records its reason — NO_FINAL_VALUE, NO_HISTORY, snapshot error message', async () => {
+    // Three issues, in resolved order: one with no final value, one
+    // with no earlier history, one whose snapshot throws (no fields).
+    // GOOD-1 is skipped for NO_HISTORY but still counts as history
+    // for BAD-2 (the runner builds history from the raw issue list,
+    // not from replayed rows).
+    const mkIssue = (
+      key: string,
+      created: string,
+      resolved: string,
+      finalPoints: number,
+      fields: Record<string, unknown> | undefined,
+    ): HistoricalIssue =>
+      ({
+        key,
+        issue: {
+          key,
+          fields,
+          changelog: [
+            {
+              created: new Date(Date.parse(created) + 5 * 60_000).toISOString(),
+              field: 'Story Points',
+              fieldId: 'customfield_10016',
+              fromString: null,
+              toString: String(finalPoints),
+            },
+          ],
+        },
+        finalPoints,
+        resolvedAtMs: Date.parse(resolved),
+        createdMs: Date.parse(created),
+        estimateFieldId: 'customfield_10016',
+      }) as unknown as HistoricalIssue;
+    const goodFields: Record<string, unknown> = {
+      summary: 'Fix login button',
+      description: 'alpha bravo login',
+      issuetype: { name: 'Story' },
+      status: { statusCategory: { key: 'Done' } },
+      created: '2026-11-01T09:00:00.000Z',
+      resolutiondate: '2026-11-01T12:00:00.000Z',
+      customfield_10016: 5,
+    };
+    const result = await runBacktest({
+      source: {
+        listClosedIssues: async () => [
+          mkIssue('NOFINAL', '2026-11-01T09:00:00.000Z', '2026-11-01T10:00:00.000Z', Number.NaN, goodFields),
+          mkIssue('GOOD-1', '2026-11-01T09:00:00.000Z', '2026-11-01T12:00:00.000Z', 5, goodFields),
+          mkIssue('BAD-2', '2026-11-02T09:00:00.000Z', '2026-11-02T12:00:00.000Z', 5, undefined),
+        ],
+      },
+      save: async () => {},
+      agentLabel: 'earned-estimator',
+    });
+    expect(result).toEqual({
+      replayed: 0,
+      skipped: 3,
+      skippedIssues: [
+        { key: 'NOFINAL', reason: 'NO_FINAL_VALUE' },
+        { key: 'GOOD-1', reason: 'NO_HISTORY' },
+        { key: 'BAD-2', reason: 'snapshot: issue.fields must be an object' },
+      ],
+    });
   });
 });
 

@@ -16,6 +16,14 @@ export interface LicenseStore {
   saveEvent(event: LicenseEvent): Promise<void>;
   saveLicense(license: License): Promise<void>;
   getLicense(agentId: string, categoryId: string): Promise<License | undefined>;
+  // P3 (dashboard): list every License row for a category (one per
+  // agent) and the license-event rows for a category, newest first.
+  listLicenses(categoryId: string): Promise<License[]>;
+  listEventsByCategory(categoryId: string, limit?: number): Promise<LicenseEvent[]>;
+  // P3 (dashboard fallback): events for one agent only, via the
+  // `license-event/by-agent` index. Used when `by-category` is still
+  // CREATING — the by-agent index has been ACTIVE since P2.
+  listEventsByAgent(agentId: string, limit?: number): Promise<LicenseEvent[]>;
 }
 
 export interface WriteLicenseChangeOptions {
@@ -82,6 +90,35 @@ export class InMemoryLicenseStore implements LicenseStore {
   async getLicense(agentId: string, categoryId: string): Promise<License | undefined> {
     const row = this.licenses.get(licenseKey(agentId, categoryId));
     return row === undefined ? undefined : { ...row };
+  }
+
+  // P3: every License row for the category, in no particular order
+  // (the dashboard sorts earned-estimator first).
+  async listLicenses(categoryId: string): Promise<License[]> {
+    return [...this.licenses.values()]
+      .filter((l) => l.categoryId === categoryId)
+      .map((l) => ({ ...l }));
+  }
+
+  // P3: events for the category, newest first, capped at `limit`.
+  // (Named listEventsByCategory: the older test helper listEvents
+  // takes (agentId, categoryId) and stays untouched.)
+  async listEventsByCategory(categoryId: string, limit = 100): Promise<LicenseEvent[]> {
+    return this.events
+      .filter((e) => e.categoryId === categoryId)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+      .slice(0, limit)
+      .map((e) => ({ ...e, evidence: { ...e.evidence } }));
+  }
+
+  // P3: events for one agent only, newest first, capped at `limit`.
+  // (The KVS implementation reads the `by-agent` index.)
+  async listEventsByAgent(agentId: string, limit = 100): Promise<LicenseEvent[]> {
+    return this.events
+      .filter((e) => e.agentId === agentId)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+      .slice(0, limit)
+      .map((e) => ({ ...e, evidence: { ...e.evidence } }));
   }
 
   // Test helper: the latest stored event for (agentId, categoryId), if any.

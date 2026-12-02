@@ -1,8 +1,12 @@
 # EARNED — Forge app manifest (P0 skeleton)
 # Sources: developer.atlassian.com manifest references for rovo:agent,
-# rovo:mcp, action, webtrigger; blueprint §10.4 (sketch, adapted to the
-# verified syntax). The `smoke` webtrigger is a P0-only test harness and is
-# REMOVED before submission (see docs/p0-smoke-report.md).
+# action, webtrigger; blueprint §10.4 (sketch, adapted to the
+# verified syntax). The `smoke` webtrigger was a P0-only test harness,
+# REMOVED in P5 before submission (see docs/p0-smoke-report.md).
+# The `smoke` KVS entity stays: production onIssueUpdated still
+# writes trigger markers into it.
+# P5: `rovo:mcp` removed (S6 was CUT 30 Nov — OAuth code exchange failed
+# 3x; the module never worked live). No MCP bonus is claimed.
 modules:
   jira:globalPage:
     - key: earned-dashboard
@@ -73,19 +77,6 @@ modules:
         - propose-estimate
         - earned-get-license
 
-  rovo:mcp:
-    - key: earned-mcp
-      name: EARNED MCP
-      tools:
-        - earned-get-license
-
-  webtrigger:
-    - key: smoke-trigger
-      function: smoke
-      urlFormat: v2
-      response:
-        type: dynamic
-
   function:
     - key: resolver
       handler: index.resolver
@@ -97,8 +88,6 @@ modules:
       handler: index.actionPropose
     - key: action-license
       handler: index.actionLicense
-    - key: smoke
-      handler: index.smoke
 
 resources:
   - key: dashboard
@@ -193,6 +182,16 @@ app:
             type: string
           reason:
             type: string
+        indexes:
+          # P3: dashboard lists licenses per category (agent
+          # earned-estimator first). No index existed, and entity
+          # queries REQUIRE an index — without this, getLicenses
+          # could only read one known key.
+          - name: by-category
+            partition:
+              - categoryId
+            range:
+              - updatedAt
       - name: license-event
         attributes:
           agentId:
@@ -215,6 +214,13 @@ app:
               - agentId
             range:
               - createdAt
+          # P3: dashboard lists events per category across agents
+          # (newest first), not only per agent.
+          - name: by-category
+            partition:
+              - categoryId
+            range:
+              - createdAt
       - name: gate-decision
         attributes:
           forecastId:
@@ -233,6 +239,14 @@ app:
           - name: by-forecast
             partition:
               - forecastId
+            range:
+              - createdAt
+          # P3: dashboard lists decisions across forecasts. The only
+          # partition shared by every decision is its value, so the
+          # list queries one partition per decision value and merges.
+          - name: by-decision
+            partition:
+              - decision
             range:
               - createdAt
       - name: contract
