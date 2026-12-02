@@ -5,6 +5,8 @@
 // backtest numbers are the T-75 SAMPLE goldens. Renderers are pure
 // (render.ts) — no DOM, no @forge/bridge in this file.
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type {
   ApprovalsData,
   BacktestData,
@@ -144,6 +146,18 @@ describe('Licenses tab (T-85, T-86, T-90)', () => {
     expect(
       renderRealityCheck({ enabled: true, spearman: null, n: 0, note: 'No resolved live forecasts yet.' }),
     ).not.toContain('statusCategory');
+  });
+
+  it('T-92: Licenses table wraps instead of truncating (2 Dec 2026 re-capture)', () => {
+    // v2.13.0 shipped table-layout: fixed + nowrap + ellipsis on
+    // .lic-table: the re-capture showed "earned...", "SHADC",
+    // "0....", "2026-12..." — values unreadable. The table must wrap.
+    const css = readFileSync(join(process.cwd(), 'static/dashboard/style.css'), 'utf8');
+    expect(css).toContain('.lic-table--main');
+    expect(css).not.toContain('text-overflow: ellipsis');
+    expect(css).not.toContain('table-layout: fixed');
+    expect(css).not.toContain('white-space: nowrap');
+    expect(css).toContain('overflow-wrap: anywhere');
   });
 });
 

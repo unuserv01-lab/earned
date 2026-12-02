@@ -71,7 +71,13 @@ if (!shell.includes('<link rel="stylesheet" href="./style.css" />')) {
   throw new Error('dashboard shell does not link style.css');
 }
 if (!css.includes('.lic-table--main')) {
-  throw new Error('dashboard style.css missing the Licenses column widths');
+  throw new Error('dashboard style.css missing the Licenses table rules');
+}
+// 2 Dec 2026: nowrap + ellipsis on .lic-table truncated Licenses
+// values in the v2.13.0 re-capture ("earned...", "SHADC", "0....").
+// The table wraps instead — fail the build if truncation returns.
+if (css.includes('text-overflow: ellipsis') || css.includes('table-layout: fixed')) {
+  throw new Error('dashboard style.css truncates table cells (ellipsis / fixed layout)');
 }
 if (!out.startsWith('/* EARNED dashboard build ')) {
   throw new Error('dashboard build missing build stamp header');
