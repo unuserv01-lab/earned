@@ -152,12 +152,43 @@ describe('Licenses tab (T-85, T-86, T-90)', () => {
     // v2.13.0 shipped table-layout: fixed + nowrap + ellipsis on
     // .lic-table: the re-capture showed "earned...", "SHADC",
     // "0....", "2026-12..." — values unreadable. The table must wrap.
+    // UPDATED 2 Dec 2026 (polish round, Tuan's 10:31 review): narrow
+    // headers wrapped mid-word ("Wilso n low", "Bri er", "SHA DOW"),
+    // so headers are nowrap again — scoped to .lic-table--main th
+    // only — while CELLS still wrap and the table scrolls inside
+    // .lic-table-wrap. The old blanket ban on 'white-space: nowrap'
+    // is replaced by: nowrap on th only, no nowrap on td, no
+    // ellipsis, no fixed layout.
     const css = readFileSync(join(process.cwd(), 'static/dashboard/style.css'), 'utf8');
     expect(css).toContain('.lic-table--main');
+    expect(css).toContain('.lic-table-wrap');
+    expect(css).toContain('overflow-x: auto');
+    expect(css).toMatch(/\.lic-table--main th \{ white-space: nowrap; \}/);
     expect(css).not.toContain('text-overflow: ellipsis');
     expect(css).not.toContain('table-layout: fixed');
-    expect(css).not.toContain('white-space: nowrap');
     expect(css).toContain('overflow-wrap: anywhere');
+    expect(css).toContain('min-width: 64px');
+    // The main table renders inside the scroll wrapper, and the
+    // Level column carries the min-width class (SHADOW on one line).
+    const html = renderLicenses({ licenses: [liveT20Row()], events: [] });
+    expect(html).toContain('<div class="lic-table-wrap">');
+    expect(html).toContain('<th scope="col" class="col-level">Level</th>');
+    expect(html).toContain('<td class="col-level">');
+  });
+
+  it('T-125: tagline appears only in the shell header, never in tab renders', () => {
+    // 2 Dec 2026 (Tuan's 10:31 review): "Every agent starts in
+    // SHADOW..." showed 2-3x per screen. It lives in index.html
+    // only; tab renders must not repeat it.
+    const tagline = 'Every agent starts in SHADOW';
+    expect(renderLicenses({ licenses: [liveT20Row()], events: [] })).not.toContain(tagline);
+    expect(renderBacktest(sampleBacktest())).not.toContain(tagline);
+    expect(renderApprovals({ decisions: [], events: [] })).not.toContain(tagline);
+    expect(
+      renderRealityCheck({ enabled: true, spearman: null, n: 0, note: 'No resolved live forecasts yet.' }),
+    ).not.toContain(tagline);
+    const shell = readFileSync(join(process.cwd(), 'static/dashboard/index.html'), 'utf8');
+    expect(shell.split(tagline).length - 1).toBe(1);
   });
 });
 
@@ -187,6 +218,14 @@ describe('Backtest tab (T-87)', () => {
     expect(html).toContain('SAMPLE-1 — NO_HISTORY');
     expect(html).not.toContain('aggregate metrics only');
     expect(html).not.toMatch(/TD-\d|PROJ-\d/);
+  });
+
+  it('T-126: Backtest states the hit definition next to the per-ticket table', () => {
+    // Definition verified against the code: isHit() in
+    // src/core/domain/fibonacci.ts (tolerance default 1) with the
+    // default policy tolerance: 1 (src/config/policy.default.ts).
+    const html = renderBacktest(sampleBacktest());
+    expect(html).toContain('Hit = within 1 step on the Fibonacci scale of the final value.');
   });
 });
 

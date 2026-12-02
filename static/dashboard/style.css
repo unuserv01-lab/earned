@@ -93,3 +93,14 @@
    7-column per-ticket table. */
 .lic-table--main { table-layout: auto; }
 .lic-table--main th, .lic-table--main td { overflow-wrap: anywhere; }
+/* Polish round, 2 Dec 2026 (Tuan's 10:31 screenshot review):
+   narrow headers wrapped mid-word ("Wilso n low", "Bri er",
+   "BS S", "SHA DOW"). Headers are now nowrap, the table scrolls
+   horizontally inside its wrapper when wider than the pane, and
+   the Level column has a min-width so SHADOW fits on one line.
+   T-92 was updated in place for this: it now requires this
+   nowrap-on-th while still forbidding ellipsis truncation and
+   fixed table layout. */
+.lic-table-wrap { overflow-x: auto; }
+.lic-table--main th { white-space: nowrap; }
+.lic-table--main th.col-level, .lic-table--main td.col-level { min-width: 64px; }

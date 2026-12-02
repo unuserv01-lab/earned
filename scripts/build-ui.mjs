@@ -76,8 +76,14 @@ if (!css.includes('.lic-table--main')) {
 // 2 Dec 2026: nowrap + ellipsis on .lic-table truncated Licenses
 // values in the v2.13.0 re-capture ("earned...", "SHADC", "0....").
 // The table wraps instead — fail the build if truncation returns.
+// Polish round (2 Dec 2026, Tuan's 10:31 review): headers are
+// nowrap (T-92) and the table scrolls inside .lic-table-wrap —
+// fail the build if either rule disappears.
 if (css.includes('text-overflow: ellipsis') || css.includes('table-layout: fixed')) {
   throw new Error('dashboard style.css truncates table cells (ellipsis / fixed layout)');
+}
+if (!css.includes('.lic-table-wrap') || !css.includes('.lic-table--main th')) {
+  throw new Error('dashboard style.css missing the Licenses table wrap / header-nowrap rules');
 }
 if (!out.startsWith('/* EARNED dashboard build ')) {
   throw new Error('dashboard build missing build stamp header');

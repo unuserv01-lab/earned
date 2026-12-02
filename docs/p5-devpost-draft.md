@@ -8,8 +8,12 @@ data layer live-verified — see `docs/p4-build-log.md`), the `rovo:mcp`
 module is REMOVED, and the proposed README "Status"
 section in §(a) below has been APPLIED to `README.md` with the P4/P5
 lines final. UPDATED 2 Dec ~10:00 WIB (Claude review fixes): SHADOW
-claim clarified in §(b); test count corrected to 238/238 (`npm run ci`
-green); README "Status" section moved to `docs/STATUS.md` (see §(a)).
+claim clarified in §(b); test count corrected (`npm run ci` green;
+see the 10:35 update below for the current count); README "Status"
+section moved to `docs/STATUS.md` (see §(a)).
+UPDATED 2 Dec ~10:35 WIB (polish round): rendered UI re-verified live
+by Tuan 10:31 (all four tabs); test count 241/241 (T-125 tagline-once,
+T-126 hit note); deploy v2.15.0.
 Every number below is copied from those sources; anything not traceable
 to them is listed in §3 as DO-NOT-USE.
 
@@ -91,7 +95,7 @@ holds any action whose claim outruns its proven record.
    rate vs naive) and the dashboard shows the new state.
 
 The core (scoring, contract, gate, licensing, backtest) is pure
-TypeScript with no Forge imports, covered by 238 tests (CI green,
+TypeScript with no Forge imports, covered by 241 tests (CI green,
 typecheck + lint + test + UI build + manifest check). The app runs
 on Forge (Jira) with a Custom UI dashboard; the Rovo agent uses
 Atlassian's own model — no external LLM is called by the app.
@@ -112,10 +116,11 @@ Atlassian's own model — no external LLM is called by the app.
   v2.10.0): the smoke check returned live licence, backtest,
   approvals and reality-check data for all four resolvers.
 - **Rendered dashboard UI verified live in Jira** (browser
-  screenshots 2 Dec 10:26, deploy v2.14.0): all four tabs render
-  with live data and the styling applied — sans-serif font, styled
-  tab buttons, Backtest metrics in a 5-card grid, Licenses date
-  columns split, Spearman label-first.
+  screenshots 2 Dec 10:26, deploy v2.14.0; re-verified live by Tuan
+  2 Dec 10:31): all four tabs render with live data and the styling
+  applied — sans-serif font, styled tab buttons, Backtest metrics
+  in a 5-card grid, Licenses date columns split, Spearman
+  label-first. Approve/Reject buttons not yet seen live.
 - **Three live bugs found and fixed** during S4 verification
   (trigger dependency guard, a lowercase status key, P0 rows
   resolved-but-uncounted), each covered by a new test verified FAIL
@@ -187,10 +192,11 @@ Atlassian's own model — no external LLM is called by the app.
    Nothing in the repo evidences users, teams, or a production
    install. The two demo sites are development installs. DO NOT
    invent them.
-6. **Test count at submission time.** Re-checked 2 Dec ~10:24 WIB:
-   CI is 239/239 — two smoke tests (T-83/T-83b) went away with the
+6. **Test count at submission time.** Re-checked 2 Dec ~10:35 WIB:
+   CI is 241/241 — two smoke tests (T-83/T-83b) went away with the
    smoke-harness removal in P5; T-92 added for the Licenses table
-   wrap fix. Re-check
+   wrap fix; T-125/T-126 added for the polish round (tagline-once,
+   Backtest hit note). Re-check
    `npm run ci` output before submitting and update the number if
    P5 changes add tests.
 7. **Remote GitHub state.** At drafting, the remote had not yet
@@ -205,6 +211,8 @@ Atlassian's own model — no external LLM is called by the app.
    work until a push is verified.
    UPDATE 2 Dec ~10:24 WIB: remote now also has the dashboard
    styling fixes (deploys v2.13.0 + v2.14.0, CI 239/239).
+   UPDATE 2 Dec ~10:35 WIB: remote now also has the polish round
+   (deploy v2.15.0, CI 241/241).
 8. **Token validity at submission time.** The Atlassian API token
    "muse-forge-2026-12-01" is valid to 8 Dec 2026 and rotation is a
    P5 step. DO NOT claim the deployment is maintained past that

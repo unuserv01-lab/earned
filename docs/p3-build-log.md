@@ -568,3 +568,58 @@ One cosmetic note: narrow headers wrap mid-word ("Wilso n low",
 "Bri er") — readable, no information hidden. No version string is
 displayed on the dashboard itself, so the version is inferred from
 the fix being present after the hard refresh, not read off the page.
+
+## Polish round (2 Dec ~10:35 WIB, deploy v2.15.0)
+
+**Trigger:** Tuan re-verified the dashboard live from his own
+screenshot 2 Dec 10:31 (all four tabs; Approve/Reject buttons not
+yet seen live) and asked for small polish. The styling PASS from
+10:26 stands; this round is polish only — no new PASS is written
+here. The parent re-captures after this deploy to confirm it.
+
+**Fix 1 — Licenses headers break mid-word:** the 10:26 re-capture
+showed "Wilso n low", "Bri er", "BS S", "Reaso n", "demotio n",
+"SHA DOW" — `overflow-wrap: anywhere` on narrow auto-sized
+columns. Fix: header `th` nowrap (`.lic-table--main th`),
+table wrapped in `.lic-table-wrap` (`overflow-x: auto`, so a
+too-wide table scrolls instead of breaking), min-width 64px on
+the Level column (`.col-level` on th + td, SHADOW fits on one
+line). **T-92 updated in place** (it used to forbid all
+`white-space: nowrap`): it now REQUIRES the th-nowrap rule and
+the wrapper, while still forbidding ellipsis truncation and
+fixed table layout and requiring cells to wrap. The guard is not
+weakened silently — the change and its reason are recorded here,
+and `scripts/build-ui.mjs` now also fails the build if the
+wrapper or the th-nowrap rule disappears.
+
+**Fix 2 — tagline repeated 2-3x per screen:** "Every agent
+starts in SHADOW..." appeared in the shell header (index.html)
+AND in the Licenses lede, the Backtest pane-sub, the Approvals
+subtitle, and the Reality Check footer. It now appears ONLY in
+the shell header. Tab-specific copy replaces it: Licenses "One
+row per agent: its level, its record, and what it still needs.";
+Backtest "Historical replay of agent points against resolved
+outcomes."; Approvals "Decisions awaiting a human, and decisions
+already made."; the Reality Check footer is removed. New test
+T-125 pins this (zero copies in any tab render, exactly one in
+the shell).
+
+**Fix 3 — Backtest hit definition:** per-ticket table now states
+"Hit = within 1 step on the Fibonacci scale of the final value."
+Verified against the code before adding: `isHit()` in
+`src/core/domain/fibonacci.ts` (tolerance default 1) with the
+default policy `tolerance: 1` (`src/config/policy.default.ts:8`).
+New test T-126 pins the wording.
+
+**CI + deploy:** `npm run ci` green, **241/241 tests** (239 + T-125
++ T-126), build OK (258779 bytes, stamp `8db2a9428c58`),
+check-manifest OK. Deployed to development as **v2.15.0**.
+Note: deploy output again mentioned "eligible for Runs on
+Atlassian" — recorded only as an unconfirmed observation, NOT
+used in Devpost.
+
+**Assumption recorded:** the mid-word breaks were caused by
+`overflow-wrap: anywhere` on narrow auto-sized columns (verified
+by reading the CSS + the re-capture pixels, not guessed). If the
+parent's re-capture still shows mid-word breaks, the cause must
+be re-investigated (e.g. pane narrower than 960px, stale deploy).

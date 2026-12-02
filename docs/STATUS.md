@@ -6,12 +6,14 @@ README stays product-only for judges. The 2 Dec ~02:30 snapshot of the
 section is preserved in git history (`README.md` at local commit
 `e6c6218`).
 
-**Current (2 Dec 2026, ~10:26 WIB):** `npm run ci` green, **239/239
+**Current (2 Dec 2026, ~10:35 WIB):** `npm run ci` green, **241/241
 tests** (two smoke tests, T-83/T-83b, went away with the smoke-harness
 removal in P5, commit `db57495`; T-92 added for the Licenses table
-wrap fix). Latest deploy: **v2.14.0** (Licenses table wraps instead
-of truncating). Remote GitHub `main` is `610b1a6f` (dashboard styling
-+ truncation fixes, 2 Dec ~10:24 WIB); see the sync record adjacent
+wrap fix; T-125/T-126 added for the polish round). Latest deploy:
+**v2.15.0** (polish round: headers nowrap + table scroll wrapper +
+Level min-width, tagline once, Backtest hit note). Remote GitHub
+`main` is `615dfa1b` (styling PASS docs, 2 Dec ~10:26 WIB) — local
+HEAD is ahead with the polish round; see the sync record adjacent
 to the repo.
 
 ## Status
@@ -51,7 +53,9 @@ evidence: `docs/p2-live-verification-report.md`.
 
 P3 (dashboard) — BUILT, data layer LIVE-VERIFIED, rendered UI
 VERIFIED-live 2 Dec 10:04 (data), styling VERIFIED-live 2 Dec 10:26
-(screenshots). Deploy v2.14.0, CI 239/239. Four tabs (Licenses, Backtest, Approvals, Reality Check)
+(screenshots), re-verified live by Tuan 2 Dec 10:31 (Licenses,
+Backtest, Approvals, Reality Check; Approve/Reject buttons not yet
+seen live). Deploy v2.15.0, CI 241/241. Four tabs (Licenses, Backtest, Approvals, Reality Check)
 with a real esbuild bundle and `@forge/bridge` 7.4.0. Live smoke
 `check=dashboard-data` (2 Dec ~00:40 WIB) returned live data for all
 four resolvers: Licenses shows the same SHADOW row as T-20 (n=2,
@@ -72,8 +76,13 @@ columns truncated Licenses values with ellipsis; that regression
 was fixed in v2.14.0 (table-layout auto, wrapping cells, regression
 test T-92). Browser re-capture 2 Dec 10:26 shows the styling applied
 on all four tabs and all 12 Licenses values fully readable — styling
-PASS written 2 Dec 10:26. Evidence: `docs/p3-build-log.md`
-(styling-fix + truncation-fix entries).
+PASS written 2 Dec 10:26. Tuan re-verified the dashboard live from
+his own screenshot 2 Dec 10:31 (all four tabs; Approve/Reject
+buttons not yet seen live) and asked for a polish round: headers
+nowrap + table scroll wrapper + Level min-width (mid-word breaks
+fixed), tagline kept only in the header, Backtest hit definition
+added — deploy v2.15.0. Evidence: `docs/p3-build-log.md`
+(styling-fix + truncation-fix + polish entries).
 
 P4 (gate writer + write paths + per-ticket backtest + 14-day test) —
 DONE, deploy v2.11.0, CI 240/240 at that deploy (tests T-97–T-124).
@@ -94,7 +103,9 @@ v2.11.0): License row unchanged (T-20 intact), backtest `tickets[]`
 approve path (new issue TD-5 + Rovo propose + Approve click) is still
 UNVERIFIED-live — it needs a browser session with Tuan signed in. The
 rendered UI is VERIFIED-live 2 Dec 10:04 (data); the styling fix is
-VERIFIED-live 2 Dec 10:26 (screenshots, deploy v2.14.0). The live AUTONOMOUS write path is
+VERIFIED-live 2 Dec 10:26 (screenshots, deploy v2.14.0), re-verified
+live by Tuan 2 Dec 10:31 (all four tabs; Approve/Reject buttons not
+yet seen live). The live AUTONOMOUS write path is
 UNVERIFIED-live BY DESIGN (needs 15 live resolutions; manufacturing
 one would disturb T-20) and is verified by tests with live-shaped
 data plus the live ASSISTED path. Evidence:

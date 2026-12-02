@@ -1,4 +1,4 @@
-/* EARNED dashboard build b1735eab1bd9 */
+/* EARNED dashboard build 8db2a9428c58 */
 "use strict";
 (() => {
   var __create = Object.create;
@@ -6200,7 +6200,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     return `<tr>
       <td>${escapeHtml(l.agentId)}</td>
       <td>${escapeHtml(l.categoryId)}</td>
-      <td><span class="badge ${escapeHtml(l.level)}">${escapeHtml(l.level)}</span></td>
+      <td class="col-level"><span class="badge ${escapeHtml(l.level)}">${escapeHtml(l.level)}</span></td>
       <td class="num">${l.n}</td>
       <td class="num">${l.nLive}</td>
       <td class="num">${fmtNum(l.hitRate, 2)}</td>
@@ -6221,16 +6221,16 @@ Please see https://iframe-resizer.com/upgrade for more details.
     </tr>`;
   }
   function renderLicenses(data) {
-    const table = data.licenses.length === 0 ? `<p class="lic-empty">No licenses yet. Agents appear here once they start in SHADOW.</p>` : `<table class="lic-table lic-table--main">
+    const table = data.licenses.length === 0 ? `<p class="lic-empty">No licenses yet. Agents appear here once they start in SHADOW.</p>` : `<div class="lic-table-wrap"><table class="lic-table lic-table--main">
       <thead><tr>
-        <th scope="col">Agent</th><th scope="col">Category</th><th scope="col">Level</th>
+        <th scope="col">Agent</th><th scope="col">Category</th><th scope="col" class="col-level">Level</th>
         <th scope="col" class="num">n</th><th scope="col" class="num">n live</th>
         <th scope="col" class="num">Hit rate</th><th scope="col" class="num">Wilson low</th>
         <th scope="col" class="num">Brier</th><th scope="col" class="num">BSS</th>
         <th scope="col">Reason</th><th scope="col">Last demotion</th><th scope="col">Updated</th>
       </tr></thead>
       <tbody>${data.licenses.map(licenseRow).join("")}</tbody>
-    </table>`;
+    </table></div>`;
     const events = data.events.length === 0 ? `<p class="lic-empty">No license events yet.</p>` : `<table class="lic-table">
       <thead><tr>
         <th scope="col">When</th><th scope="col">Agent</th><th scope="col">From \u2192 To</th>
@@ -6240,7 +6240,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     </table>`;
     return `<section class="lic-tab" aria-labelledby="lic-h">
     <header class="lic-head"><h2 id="lic-h">Licenses</h2>
-    <p class="lic-lede">Every agent starts in SHADOW. Autonomy is earned through a calibrated track record \u2014 never granted.</p></header>
+    <p class="lic-lede">One row per agent: its level, its record, and what it still needs.</p></header>
     ${table}
     <section class="lic-events" aria-labelledby="ev-h"><h3 id="ev-h">License events</h3>
     <p class="lic-sub">Every promotion, demotion, and hold, in order.</p>
@@ -6259,7 +6259,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     const skipped = data.skippedIssues.length === 0 ? "" : `<h3>Skipped</h3><ul class="bt-skipped">${data.skippedIssues.map((s) => `<li>${escapeHtml(s.key)} \u2014 ${escapeHtml(s.reason)}</li>`).join("")}</ul>`;
     return `<section class="tab-pane" aria-labelledby="bt-h">
     <header class="pane-header"><h2 id="bt-h">Backtest</h2>
-    <p class="pane-sub">Historical replay of agent points against resolved outcomes. Autonomy is earned through a calibrated track record \u2014 never granted.</p></header>
+    <p class="pane-sub">Historical replay of agent points against resolved outcomes.</p></header>
     <div class="banner banner--sample" role="status"><strong>SAMPLE fixture.</strong> These numbers come from the SAMPLE fixture \u2014 not live data. Treat them as a shape, not a signal.</div>
     <div class="metric-grid">
       ${metricCard("Brier", fmtNum(r.brier), "Lower is better")}
@@ -6270,6 +6270,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     </div>
     <p class="bt-counts">Replayed ${r.replayed} forecasts over ${r.nTotal} resolved rows (${r.skipped} skipped).</p>
     <h3>Per-ticket rows</h3>
+    <p class="bt-counts">Hit = within 1 step on the Fibonacci scale of the final value.</p>
     <table class="lic-table">
       <thead><tr><th>Ticket</th><th>Points</th><th>Confidence</th><th>Final</th><th>Hit</th><th>Brier</th><th>Naive</th></tr></thead>
       <tbody>${ticketRows}</tbody>
@@ -6317,7 +6318,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     const eventsList = data.events.length === 0 ? `<p class="apv__group-hint">No license events yet.</p>` : `<ul class="apv__list apv__list--events">${data.events.map(approvalEventItem).join("")}</ul>`;
     return `<section class="apv" aria-labelledby="apv-heading">
     <header class="apv__header"><h1 id="apv-heading" class="apv__title">Approvals</h1>
-    <p class="apv__subtitle">Every agent starts in SHADOW. Autonomy is earned through a calibrated track record \u2014 never granted.</p></header>
+    <p class="apv__subtitle">Decisions awaiting a human, and decisions already made.</p></header>
     ${empty}
     <section class="apv__group" aria-labelledby="apv-pending-label">
       <h2 id="apv-pending-label" class="apv__group-label">Pending decisions <span class="apv__count">(${pending.length})</span></h2>
@@ -6340,7 +6341,6 @@ Please see https://iframe-resizer.com/upgrade for more details.
   function renderRealityCheck(data) {
     const head = `<header class="rc-header"><h1 id="rc-title">Reality Check</h1>
     <p class="rc-sub">Confidence is only worth what reality says it is. This tab compares how sure agents <em>said</em> they were against what actually happened.</p></header>`;
-    const foot = `<footer class="rc-footer"><p class="rc-footnote">Every agent starts in SHADOW. Autonomy is earned through a calibrated track record \u2014 never granted.</p></footer>`;
     const explain = `<details class="rc-explain"><summary>What this number means</summary>
     <p>Spearman runs from <code>-1</code> to <code>+1</code>. It measures whether higher stated confidence lines up with better actual outcomes. <code>+1</code> means confidence ranks outcomes perfectly; <code>0</code> means confidence is noise; negative means agents are confidently wrong. Treat it as a track record, not a grade.</p></details>`;
     if (!data.enabled) {
@@ -6348,12 +6348,12 @@ Please see https://iframe-resizer.com/upgrade for more details.
     <div class="rc-card rc-card--muted"><h2 class="rc-card__title">Reality check is off</h2>
     <p class="rc-card__body">The policy has <code>reality.enabled = false</code>. Agents still forecast and resolve, but no correlation is computed, so there is nothing to score here yet.</p>
     <p class="rc-footnote">Turn it on in policy to start tracking calibration.</p></div>
-    ${foot}</section>`;
+    </section>`;
     }
     if (data.n === 0) {
       return `<section class="rc-tab" aria-labelledby="rc-title">${head}
     <div class="rc-card rc-card--muted"><p class="rc-card__body">No forecasts have resolved yet. Nothing to score.</p></div>
-    ${foot}</section>`;
+    </section>`;
     }
     const weak = data.n < 10 ? `<p class="rc-footnote"><strong>Weak signal \u2014 fewer than 10 resolved points.</strong> Treat the value as provisional, not a verdict.</p>` : "";
     const valueLabel = data.n < 10 ? "Spearman (provisional)" : "Spearman rank correlation";
@@ -6366,7 +6366,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
       ${weak}
       ${explain}
     </div>
-    ${foot}</section>`;
+    </section>`;
   }
 
   // src/dashboard-ui/main.ts
