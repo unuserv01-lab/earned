@@ -83,24 +83,33 @@
       .rc-footnote { color: #6b778c; font-size: 12px; margin: 8px 0 0; }
       .rc-footer { margin-top: 8px; }
 /* Licenses main table (12 columns): columns size to content
-   (table-layout: auto) and cell text wraps — 2 Dec 2026, v2.13.0
-   shipped explicit per-column widths + nowrap + ellipsis, which
-   truncated values ("earned...", "SHADC", "0....", "2026-12...")
-   in the re-capture. Fixed widths are gone; the split
-   "Last demotion" / "Updated" columns are separate <th> cells in
-   render.ts and stay split. Scoped to .lic-table--main: the same
-   .lic-table class is reused for the 5-column events table and the
-   7-column per-ticket table. */
+   (table-layout: auto). History: v2.13.0 shipped explicit
+   per-column widths + nowrap + ellipsis, which truncated values
+   ("earned...", "SHADC", "0....", "2026-12...") in the re-capture.
+   v2.14.0 removed the fixed widths and let cells wrap — values were
+   readable but split mid-word at narrow widths ("SHADOW" ->
+   "SHA DOW"). The split "Last demotion" / "Updated" columns are
+   separate <th> cells in render.ts and stay split. Scoped to
+   .lic-table--main: the same .lic-table class is reused for the
+   5-column events table and the 7-column per-ticket table, which
+   keep wrapping (long prose, no scroll wrapper). */
 .lic-table--main { table-layout: auto; }
-.lic-table--main th, .lic-table--main td { overflow-wrap: anywhere; }
+/* No value breaks mid-word, ever: main-table cells are nowrap.
+   Why this works: with width:100% + overflow-wrap:anywhere, auto
+   layout could crush a column below its content width (the
+   re-capture at 816px viewport split "earned-estimator",
+   "story_point_estimation", "SHADOW" and "0.0925" across lines).
+   Now a cell's min-content is its whole unbroken value, so the
+   table grows past the pane and scrolls inside .lic-table-wrap
+   instead of squeezing. T-92 pins this regime. */
+.lic-table--main td { white-space: nowrap; }
 /* Polish round, 2 Dec 2026 (Tuan's 10:31 screenshot review):
    narrow headers wrapped mid-word ("Wilso n low", "Bri er",
-   "BS S", "SHA DOW"). Headers are now nowrap, the table scrolls
+   "BS S", "SHA DOW"). Headers are nowrap, the table scrolls
    horizontally inside its wrapper when wider than the pane, and
-   the Level column has a min-width so SHADOW fits on one line.
-   T-92 was updated in place for this: it now requires this
-   nowrap-on-th while still forbidding ellipsis truncation and
-   fixed table layout. */
+   the Level column has a min-width so SHADOW fits on one line:
+   badge 62px + 16px cell padding = 78px, natural td 82px measured
+   headless at 1280px viewport — 84px keeps 2px headroom. */
 .lic-table-wrap { overflow-x: auto; }
 .lic-table--main th { white-space: nowrap; }
-.lic-table--main th.col-level, .lic-table--main td.col-level { min-width: 64px; }
+.lic-table--main th.col-level, .lic-table--main td.col-level { min-width: 84px; }

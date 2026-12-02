@@ -623,3 +623,47 @@ used in Devpost.
 by reading the CSS + the re-capture pixels, not guessed). If the
 parent's re-capture still shows mid-word breaks, the cause must
 be re-investigated (e.g. pane narrower than 960px, stale deploy).
+
+## Licenses values split mid-word + fix (2 Dec ~10:44 WIB, deploy v2.16.0)
+
+**Found:** after the polish round (headers nowrap, Level min-width
+64px, tagline once, Backtest hit note), the parent's re-capture
+showed headers fixed BUT values still split mid-word: "SHAD / OW",
+"earne / d- / estim / ator", "story_poi / nt_estima / tion",
+"0.09 / 25". Reproduced headless before the fix: at the 816px
+re-capture width (one-page US-Letter PDF = 1275px at 150dpi) the
+Range-based break detector found 4 split words; the badge was
+squeezed to 54px (natural 62px) and the Level td to 70px.
+Mechanism: `.lic-table { width: 100% }` + `table-layout: auto` +
+`overflow-wrap: anywhere` let auto layout crush a column below its
+content width — `anywhere` makes a word's min-content ~1 character,
+so the table never outgrew the pane and never scrolled; columns
+squeezed and words broke instead.
+
+**Fix:** main-table cells are nowrap (`.lic-table--main td {
+white-space: nowrap; }`) — a cell's min-content is now its whole
+unbroken value, so the table grows past the pane and scrolls inside
+`.lic-table-wrap` instead of squeezing. The scoped
+`overflow-wrap: anywhere` rule on `.lic-table--main` is removed
+(the shared `.lic-table` rule still wraps the events and
+per-ticket tables, which carry long prose and have no scroll
+wrapper). Level min-width raised 64px -> 84px: badge 62px + 16px
+cell padding = 78px, natural td 82px measured headless at 1280px
+viewport — 84px keeps 2px headroom. Headers stay nowrap, wrapper
+stays `overflow-x: auto`. T-92 updated in place for the new regime
+(th nowrap + td nowrap, no ellipsis, no fixed layout, no scoped
+overflow-wrap rule, min-width 84px); `scripts/build-ui.mjs` now
+also fails the build if the cell-nowrap rule disappears.
+
+**Check:** headless Chromium 159, real `renderLicenses` output +
+real `style.css`, Range-based mid-word detector (a word split
+across 2+ baselines counts as split — DOM text alone is not
+trusted after last round's false "SHADOW (on one line)"):
+at 816px — 0 overflowing cells, 0 split words, badge 62px, Level
+td 84px, table 925px scrolling in a 784px wrapper; at 1280px — 0
+overflowing, 0 split, table 960px fitting the pane exactly.
+Screenshots viewed by the fixer (`/tmp/lic-check2/fixed-816.png`,
+`fixed-1280.png`): every value whole on one line at both widths.
+Note: at 816px the "Updated" column sits off-screen until the
+wrapper is scrolled — inherent to the scroll-wrapper design, not
+a defect (same as the polish round's re-capture).

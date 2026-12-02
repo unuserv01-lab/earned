@@ -79,11 +79,17 @@ if (!css.includes('.lic-table--main')) {
 // Polish round (2 Dec 2026, Tuan's 10:31 review): headers are
 // nowrap (T-92) and the table scrolls inside .lic-table-wrap —
 // fail the build if either rule disappears.
+// Mid-word fix round (2 Dec 2026): wrapping split values mid-word
+// at 816px ("SHADOW" -> "SHAD OW"), so main-table CELLS are nowrap
+// too (T-92) — fail the build if the cell-nowrap rule disappears.
 if (css.includes('text-overflow: ellipsis') || css.includes('table-layout: fixed')) {
   throw new Error('dashboard style.css truncates table cells (ellipsis / fixed layout)');
 }
 if (!css.includes('.lic-table-wrap') || !css.includes('.lic-table--main th')) {
   throw new Error('dashboard style.css missing the Licenses table wrap / header-nowrap rules');
+}
+if (!css.includes('.lic-table--main td { white-space: nowrap; }')) {
+  throw new Error('dashboard style.css missing the Licenses table cell-nowrap rule (values split mid-word, T-92)');
 }
 if (!out.startsWith('/* EARNED dashboard build ')) {
   throw new Error('dashboard build missing build stamp header');

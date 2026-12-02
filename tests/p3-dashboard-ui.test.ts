@@ -148,26 +148,35 @@ describe('Licenses tab (T-85, T-86, T-90)', () => {
     ).not.toContain('statusCategory');
   });
 
-  it('T-92: Licenses table wraps instead of truncating (2 Dec 2026 re-capture)', () => {
+  it('T-92: Licenses table never truncates and never splits a value mid-word (2 Dec 2026 re-captures)', () => {
     // v2.13.0 shipped table-layout: fixed + nowrap + ellipsis on
     // .lic-table: the re-capture showed "earned...", "SHADC",
-    // "0....", "2026-12..." — values unreadable. The table must wrap.
-    // UPDATED 2 Dec 2026 (polish round, Tuan's 10:31 review): narrow
-    // headers wrapped mid-word ("Wilso n low", "Bri er", "SHA DOW"),
-    // so headers are nowrap again — scoped to .lic-table--main th
-    // only — while CELLS still wrap and the table scrolls inside
-    // .lic-table-wrap. The old blanket ban on 'white-space: nowrap'
-    // is replaced by: nowrap on th only, no nowrap on td, no
-    // ellipsis, no fixed layout.
+    // "0....", "2026-12..." — values unreadable. v2.14.0 let cells
+    // wrap instead, but at the 816px re-capture width auto layout
+    // crushed columns below their content width and split values
+    // mid-word ("earned-estimator", "story_point_estimation",
+    // "SHADOW" -> "SHAD OW", "0.0925" -> "0.09 25" — reproduced
+    // headless, /tmp/lic-check2/current-816.json).
+    // UPDATED 2 Dec 2026 (mid-word fix round): headers AND cells
+    // are nowrap, scoped to .lic-table--main only — a cell's
+    // min-content is now its whole unbroken value, so the table
+    // grows past the pane and scrolls inside .lic-table-wrap
+    // instead of squeezing. The scoped overflow-wrap:anywhere rule
+    // is gone (the shared .lic-table rule still wraps the events
+    // and per-ticket tables, which have long prose and no scroll
+    // wrapper). Still forbidden: ellipsis truncation, fixed layout.
+    // Level min-width 84px: badge 62px + 16px cell padding = 78px,
+    // natural td 82px measured headless at 1280px viewport.
     const css = readFileSync(join(process.cwd(), 'static/dashboard/style.css'), 'utf8');
     expect(css).toContain('.lic-table--main');
     expect(css).toContain('.lic-table-wrap');
     expect(css).toContain('overflow-x: auto');
     expect(css).toMatch(/\.lic-table--main th \{ white-space: nowrap; \}/);
+    expect(css).toMatch(/\.lic-table--main td \{ white-space: nowrap; \}/);
     expect(css).not.toContain('text-overflow: ellipsis');
     expect(css).not.toContain('table-layout: fixed');
-    expect(css).toContain('overflow-wrap: anywhere');
-    expect(css).toContain('min-width: 64px');
+    expect(css).not.toContain('.lic-table--main th, .lic-table--main td { overflow-wrap: anywhere; }');
+    expect(css).toContain('min-width: 84px');
     // The main table renders inside the scroll wrapper, and the
     // Level column carries the min-width class (SHADOW on one line).
     const html = renderLicenses({ licenses: [liveT20Row()], events: [] });
