@@ -1,4 +1,4 @@
-/* EARNED dashboard build 2c9fe12c045d */
+/* EARNED dashboard build 876b4e5cb026 */
 "use strict";
 (() => {
   var __create = Object.create;
@@ -6276,7 +6276,32 @@ Please see https://iframe-resizer.com/upgrade for more details.
       <tbody>${ticketRows}</tbody>
     </table>
     ${skipped}
+    ${renderPromotionDemo(data.promotion)}
     <p class="footnote">Source: SAMPLE fixture. Brier and BSS are proper scores; lower Brier is better, positive BSS beats the naive baseline.</p>
+  </section>`;
+  }
+  function renderPromotionDemo(p) {
+    const r = p.result;
+    const gateRows = p.gates.map(
+      (g) => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${escapeHtml(g.value)}</td><td class="num">${escapeHtml(g.needs)}</td><td>${g.pass ? "\u2713 Pass" : "\u2717 Fail"}</td></tr>`
+    ).join("");
+    const ticketRows = p.tickets.map(
+      (t) => `<tr><td>${escapeHtml(t.issueKey)}</td><td class="num">${t.points}</td><td class="num">${t.confidence.toFixed(2)}</td><td class="num">${t.finalPoints}</td><td>${t.hit ? "Hit" : "Miss"}</td><td class="num">${t.brier.toFixed(4)}</td><td class="num">${t.naivePoints === void 0 ? "\u2014" : t.naivePoints}</td></tr>`
+    ).join("");
+    const skipped = p.skippedIssues.length === 0 ? "" : `<p class="bt-counts">Skipped: ${p.skippedIssues.map((s) => `${escapeHtml(s.key)} \u2014 ${escapeHtml(s.reason)}`).join(", ")}.</p>`;
+    return `<section class="promo" aria-labelledby="promo-h">
+    <h3 id="promo-h">Promotion demo \u2014 SHADOW \u2192 ASSISTED (SAMPLE, simulated)</h3>
+    <p class="promo-sub">A second SAMPLE fixture \u2014 25 simulated tickets in three interleaved regimes (finals 3 / 8 / 21) \u2014 replayed through the same kNN estimator. If these ${r.nTotal} resolved SAMPLE forecasts were the agent's record, <code>evaluateLicense</code> would promote the agent from SHADOW to ASSISTED. This is a simulated demonstration \u2014 not live data, not a real license change, and it never touches the Licenses tab.</p>
+    <table class="lic-table">
+      <thead><tr><th>Gate check</th><th>Value</th><th>Needs</th><th>Result</th></tr></thead>
+      <tbody>${gateRows}</tbody>
+    </table>
+    <p class="promo-outcome">Would-be license: <span class="badge SHADOW">SHADOW</span> \u2192 <span class="badge ${escapeHtml(p.license.level)}">${escapeHtml(p.license.level)}</span> \u2014 ${escapeHtml(reasonText(p.license.reason))} (${escapeHtml(p.license.reason ?? "")}). Hit rate ${fmtPct(r.hitRate)} over ${r.nTotal} resolved SAMPLE rows (${r.skipped} skipped).</p>
+    <details class="promo-tickets"><summary>Per-ticket rows (${p.tickets.length}, SAMPLE)</summary>
+    <table class="lic-table">
+      <thead><tr><th>Ticket</th><th>Points</th><th>Confidence</th><th>Final</th><th>Hit</th><th>Brier</th><th>Naive</th></tr></thead>
+      <tbody>${ticketRows}</tbody>
+    </table>${skipped}</details>
   </section>`;
   }
   function decisionCard(d, pending) {

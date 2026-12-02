@@ -14,6 +14,9 @@ section moved to `docs/STATUS.md` (see §(a)).
 UPDATED 2 Dec ~10:35 WIB (polish round): rendered UI re-verified live
 by Tuan 10:31 (all four tabs); test count 241/241 (T-125 tagline-once,
 T-126 hit note); deploy v2.15.0.
+UPDATED 2 Dec ~11:00 WIB (stage 1): promotion demo fixture added
+(SAMPLE/simulated, Backtest tab — NOT live evidence); test count
+247/247 (T-127–T-132); deploy v2.17.0.
 Every number below is copied from those sources; anything not traceable
 to them is listed in §3 as DO-NOT-USE.
 
@@ -95,7 +98,7 @@ holds any action whose claim outruns its proven record.
    rate vs naive) and the dashboard shows the new state.
 
 The core (scoring, contract, gate, licensing, backtest) is pure
-TypeScript with no Forge imports, covered by 241 tests (CI green,
+TypeScript with no Forge imports, covered by 247 tests (CI green,
 typecheck + lint + test + UI build + manifest check). The app runs
 on Forge (Jira) with a Custom UI dashboard; the Rovo agent uses
 Atlassian's own model — no external LLM is called by the app.
@@ -121,6 +124,13 @@ Atlassian's own model — no external LLM is called by the app.
   applied — sans-serif font, styled tab buttons, Backtest metrics
   in a 5-card grid, Licenses date columns split, Spearman
   label-first. Approve/Reject buttons not yet seen live.
+- **Promotion demo (SAMPLE, simulated — NOT live evidence).** The
+  Backtest tab carries a second SAMPLE fixture (~25 simulated
+  tickets in three interleaved regimes) whose replay genuinely
+  promotes SHADOW → ASSISTED through `evaluateLicense` (n=24,
+  Wilson low 0.542 vs naive 0.292, BSS 0.295). It demonstrates the
+  promotion path a judge can follow; it is not a live license
+  change and never touches T-20.
 - **Three live bugs found and fixed** during S4 verification
   (trigger dependency guard, a lowercase status key, P0 rows
   resolved-but-uncounted), each covered by a new test verified FAIL
@@ -192,11 +202,13 @@ Atlassian's own model — no external LLM is called by the app.
    Nothing in the repo evidences users, teams, or a production
    install. The two demo sites are development installs. DO NOT
    invent them.
-6. **Test count at submission time.** Re-checked 2 Dec ~10:35 WIB:
-   CI is 241/241 — two smoke tests (T-83/T-83b) went away with the
+6. **Test count at submission time.** Re-checked 2 Dec ~11:00 WIB:
+   CI is 247/247 — two smoke tests (T-83/T-83b) went away with the
    smoke-harness removal in P5; T-92 added for the Licenses table
    wrap fix; T-125/T-126 added for the polish round (tagline-once,
-   Backtest hit note). Re-check
+   Backtest hit note); T-127–T-132 added for the stage-1 promotion
+   demo fixture (T-127–T-130 data, T-131–T-132 render; T-81
+   contract updated for the new promotion field). Re-check
    `npm run ci` output before submitting and update the number if
    P5 changes add tests.
 7. **Remote GitHub state.** At drafting, the remote had not yet

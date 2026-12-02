@@ -89,6 +89,45 @@ function sampleBacktest(): BacktestData {
       { issueKey: 'SAMPLE-3x', points: 5, confidence: 0.99, finalPoints: 13, hit: false, brier: 0.9801, naivePoints: 5 },
     ],
     skippedIssues: [{ key: 'SAMPLE-1', reason: 'NO_HISTORY' }],
+    // Promotion demo payload (real values from the T-128 replay):
+    // 24 resolved SAMPLE rows, license ASSISTED / PROMOTION_ASSISTED.
+    promotion: {
+      result: {
+        nTotal: 24,
+        hitRate: 17 / 24,
+        naiveHitRate: 7 / 24,
+        brier: 0.145612963,
+        wilsonLow: 0.541529912,
+        bss: 0.295184314,
+        ece: 0.203055556,
+        replayed: 24,
+        skipped: 1,
+      },
+      tickets: [
+        { issueKey: 'SAMPLE-P-C2', points: 3, confidence: 0.99, finalPoints: 8, hit: false, brier: 0.9801, naivePoints: 3 },
+        { issueKey: 'SAMPLE-P-A10', points: 3, confidence: 0.6, finalPoints: 3, hit: true, brier: 0.16, naivePoints: 8 },
+      ],
+      skippedIssues: [{ key: 'SAMPLE-P-A1', reason: 'NO_HISTORY' }],
+      gates: [
+        { label: 'Resolved SAMPLE forecasts (n)', value: '24', needs: '≥ 20', pass: true },
+        { label: 'Wilson low vs naive hit rate', value: '0.542 vs 0.292', needs: 'Wilson low ≥ naive', pass: true },
+        { label: 'Brier skill score (BSS)', value: '0.295', needs: '≥ 0', pass: true },
+      ],
+      license: {
+        agentId: 'earned-estimator',
+        categoryId: 'story_point_estimation',
+        level: 'ASSISTED',
+        n: 24,
+        nLive: 0,
+        hitRate: 17 / 24,
+        wilsonLow: 0.541529912,
+        brier: 0.145612963,
+        bss: 0.295184314,
+        naiveHit: 7 / 24,
+        updatedAt: '2026-12-02T00:00:00.000Z',
+        reason: 'PROMOTION_ASSISTED',
+      },
+    },
   };
 }
 
@@ -235,6 +274,30 @@ describe('Backtest tab (T-87)', () => {
     // default policy tolerance: 1 (src/config/policy.default.ts).
     const html = renderBacktest(sampleBacktest());
     expect(html).toContain('Hit = within 1 step on the Fibonacci scale of the final value.');
+  });
+
+  it('T-131: promotion demo renders SAMPLE/simulated labels, the gate table, and the would-be license — never live data', () => {
+    const html = renderBacktest(sampleBacktest());
+    expect(html).toContain('Promotion demo — SHADOW → ASSISTED (SAMPLE, simulated)');
+    expect(html).toContain('simulated demonstration — not live data, not a real license change');
+    expect(html).toContain('0.542 vs 0.292');
+    expect(html).toContain('0.295');
+    expect(html).toContain('✓ Pass');
+    expect(html).toContain('PROMOTION_ASSISTED');
+    expect(html).toContain('Promoted to ASSISTED');
+    expect(html).toContain('Would-be license:');
+    // The demo never presents its numbers as live evidence: every
+    // "live data" in the tab is inside a "not live data" denial.
+    expect(html).not.toMatch(/(?<!not )live data/);
+    expect(html).not.toContain('Live license');
+  });
+
+  it('T-132: promotion per-ticket rows render inside a details block with the SAMPLE skipped entry', () => {
+    const html = renderBacktest(sampleBacktest());
+    expect(html).toContain('Per-ticket rows (2, SAMPLE)');
+    expect(html).toContain('SAMPLE-P-C2');
+    expect(html).toContain('SAMPLE-P-A10');
+    expect(html).toContain('SAMPLE-P-A1 — NO_HISTORY');
   });
 });
 

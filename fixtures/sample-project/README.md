@@ -31,3 +31,37 @@ kNN replay outcomes are deterministic and hand-checkable:
   toward ASSISTED (`nTotal`) but never toward `nLive`.
 - No fixture value is ever asserted as a product claim. Any P3 display
   of fixture rows must carry a SAMPLE banner.
+
+## Promotion demo fixture (`promotion.json`, stage 1, 2 Dec 2026)
+
+A SECOND, separate fixture — 25 tickets (`SAMPLE-P-A1` …
+`SAMPLE-P-A25`) demonstrating a SHADOW → ASSISTED promotion,
+shown in its own labelled section on the Backtest tab. It does NOT
+replace `issues.json` (8 rows) and never touches live KVS data,
+site 1, or T-20 evidence.
+
+Design (verified by replay, not hand-waved — scratch run
+`/tmp/run-promotion.mts`, 2 Dec 2026): three interleaved regimes
+— `alpha bravo` login tickets resolve to 3, `echo foxtrot` search
+to 8, `india juliett` export to 21 — one ticket per day in
+round-robin order. The naive median sits between regimes (8) and
+misses both extremes, while the kNN estimator finds same-text
+neighbours: the first 9 tickets miss 7 times while the estimator
+is still learning, then the last 15 all hit.
+
+Real replay numbers (`runBacktest` + `evaluateLicense`, default
+policy): 24 replayed, 1 skipped (`SAMPLE-P-A1`, NO_HISTORY);
+hit rate 17/24 = 0.708, naive hit rate 7/24 = 0.292, mean Brier
+0.146, Wilson low 0.542, BSS 0.295. Gate checks: n 24 ≥ 20;
+Wilson low 0.542 ≥ naive 0.292; BSS 0.295 ≥ 0 — all pass with
+margin. `evaluateLicense` from SHADOW returns ASSISTED with
+reason `PROMOTION_ASSISTED`. The runtime copy lives in
+`src/adapters/datasource/promotionFixtureData.ts` (GENERATED,
+deep-equal pinned by T-129).
+
+Two earlier shapes were tried and REJECTED by the same replay
+(recorded here so nobody re-tries them blindly): grouped
+5×5 clusters (finals 3/5/8/13/21) passed but with a Wilson−naive
+margin of only 0.002; unbalanced grouped clusters (3/4/5/6/7)
+FAILED the Wilson check (0.630 < 0.667) because the rising median
+started hitting the 13-point tickets too.

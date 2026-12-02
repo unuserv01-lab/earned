@@ -667,3 +667,55 @@ Screenshots viewed by the fixer (`/tmp/lic-check2/fixed-816.png`,
 Note: at 816px the "Updated" column sits off-screen until the
 wrapper is scrolled — inherent to the scroll-wrapper design, not
 a defect (same as the polish round's re-capture).
+
+## Promotion demo fixture (2 Dec ~11:00 WIB, deploy v2.17.0)
+
+Stage 1 (Tuan's Rovo-automation decision, 2 Dec 10:45): the
+Backtest tab needed a fixture demonstrating a SHADOW → ASSISTED
+promotion — a judge must be able to follow the promotion path
+without touching live data or T-20 evidence.
+
+**Fixture:** `fixtures/sample-project/promotion.json` (25 tickets,
+`SAMPLE-P-A1` … `SAMPLE-P-A25`) + generated runtime copy
+`src/adapters/datasource/promotionFixtureData.ts` (deep-equal
+pinned by T-129). Three interleaved regimes, one ticket per day
+in round-robin order: `alpha bravo` login tickets resolve to 3,
+`echo foxtrot` search to 8, `india juliett` export to 21. The
+naive median (8) sits between regimes and misses both extremes,
+while the kNN estimator finds same-text neighbours: the first 9
+tickets miss 7 times while the estimator is still learning, then
+the last 15 all hit. Design documented in
+`fixtures/sample-project/README.md`.
+
+**Gate numbers (real replay, `runBacktest` + `evaluateLicense`,
+default policy — never hand-written):** 24 replayed, 1 skipped
+(`SAMPLE-P-A1`, NO_HISTORY); hit rate 17/24 = 0.708, naive hit
+rate 7/24 = 0.292, mean Brier 0.146, Wilson low 0.542, BSS 0.295.
+Gate checks: n 24 ≥ 20; Wilson low 0.542 ≥ naive 0.292; BSS 0.295
+≥ 0 — all pass with margin. `evaluateLicense` from SHADOW returns
+ASSISTED, reason `PROMOTION_ASSISTED`. The Backtest tab shows the
+gate table + would-be license + a `<details>` per-ticket table,
+every label SAMPLE/simulated; the section never touches the
+Licenses tab or live KVS data.
+
+**Rejected shapes (same replay, recorded so nobody re-tries them
+blindly):** grouped 5×5 clusters (finals 3/5/8/13/21) DID promote
+but with a Wilson−naive margin of only 0.002; unbalanced grouped
+clusters (3/4/5/6/7) FAILED the Wilson check (0.630 < 0.667)
+because the rising median started hitting the 13-point tickets
+too. The interleaved shape won because the median cannot follow
+alternating regimes while text similarity can.
+
+**Tests:** T-127 (24 replayed, 1 skipped, round-robin order),
+T-128 (license ASSISTED / PROMOTION_ASSISTED, gate numbers with
+margin), T-129 (runtime copy deep-equal), T-130 (per-ticket
+goldens, last 15 all hit), T-131/T-132 (render: SAMPLE/simulated
+labels, gate table, would-be license, details rows); T-81
+contract updated for the new `promotion` field on BacktestData.
+CI 247/247. Deployed to development as **v2.17.0**.
+
+**Assumption:** the promotion demo is a computed hypothetical
+(the license is what evaluateLicense WOULD write), not a stored
+row — its `updatedAt` is wall-clock from the resolver call and is
+deliberately not displayed. No new styling PASS is written for
+this round; the parent re-captures after deploy.

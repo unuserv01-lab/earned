@@ -6,14 +6,15 @@ README stays product-only for judges. The 2 Dec ~02:30 snapshot of the
 section is preserved in git history (`README.md` at local commit
 `e6c6218`).
 
-**Current (2 Dec 2026, ~10:35 WIB):** `npm run ci` green, **241/241
+**Current (2 Dec 2026, ~11:00 WIB):** `npm run ci` green, **247/247
 tests** (two smoke tests, T-83/T-83b, went away with the smoke-harness
 removal in P5, commit `db57495`; T-92 added for the Licenses table
-wrap fix; T-125/T-126 added for the polish round). Latest deploy:
-**v2.15.0** (polish round: headers nowrap + table scroll wrapper +
-Level min-width, tagline once, Backtest hit note). Remote GitHub
-`main` is `615dfa1b` (styling PASS docs, 2 Dec ~10:26 WIB) — local
-HEAD is ahead with the polish round; see the sync record adjacent
+wrap fix; T-125/T-126 added for the polish round; T-127–T-132 added
+for the stage-1 promotion demo fixture). Latest deploy:
+**v2.17.0** (promotion demo fixture: ~25-ticket SAMPLE backtest
+showing a genuine SHADOW → ASSISTED promotion). Remote GitHub
+`main` is `25ac5930` (Licenses value-break fix, 2 Dec ~10:44 WIB) — local
+HEAD is ahead with the promotion fixture; see the sync record adjacent
 to the repo.
 
 ## Status
@@ -81,7 +82,12 @@ his own screenshot 2 Dec 10:31 (all four tabs; Approve/Reject
 buttons not yet seen live) and asked for a polish round: headers
 nowrap + table scroll wrapper + Level min-width (mid-word breaks
 fixed), tagline kept only in the header, Backtest hit definition
-added — deploy v2.15.0. Evidence: `docs/p3-build-log.md`
+added — deploy v2.15.0. Stage 1 (2 Dec ~11:00 WIB) added a second
+SAMPLE backtest fixture (~25 simulated tickets, deploy v2.17.0)
+whose replay genuinely promotes SHADOW → ASSISTED — see the
+promotion-demo entry in `docs/p3-build-log.md`; it is labelled
+SAMPLE/simulated in the UI and never touches live data. Evidence:
+`docs/p3-build-log.md`
 (styling-fix + truncation-fix + polish entries).
 
 P4 (gate writer + write paths + per-ticket backtest + 14-day test) —
@@ -91,7 +97,9 @@ human approval; ASSISTED holds for approval; AUTONOMOUS writes on
 gate ALLOW — and a human may always approve a SHADOW_ONLY decision,
 which is how the demo writes a SHADOW estimate); approve-to-write
 (`decideApproval` resolver + dashboard Approve/Reject buttons);
-per-ticket backtest table + skip reasons; end-to-end 14-day
+per-ticket backtest table + skip reasons; the Backtest tab also
+carries the SAMPLE promotion demo (stage 1, deploy v2.17.0 — see P3);
+end-to-end 14-day
 re-promotion block tests (T-117–T-118). Two Lebrel adversarial review
 rounds on the write paths (verdicts REJECT then REJECT) — all real
 findings fixed with regression tests (capped sibling lookup →

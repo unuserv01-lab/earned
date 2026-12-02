@@ -7,6 +7,7 @@ import { listAllForecastEntriesByAgent } from '../adapters/storage/ledger';
 import { KvsGateDecisionStore } from '../adapters/storage/gateDecisionStore';
 import { KvsLicenseStore } from '../adapters/storage/kvsLicenseStore';
 import { SAMPLE_FIXTURE_JSON } from '../adapters/datasource/sampleFixtureData';
+import { PROMOTION_FIXTURE_JSON } from '../adapters/datasource/promotionFixtureData';
 import { DASHBOARD_AGENT_LABEL, type DashboardDeps } from '../core/dashboard/data';
 
 export function liveDashboardDeps(): DashboardDeps {
@@ -15,5 +16,6 @@ export function liveDashboardDeps(): DashboardDeps {
     gateStore: new KvsGateDecisionStore(),
     listForecastEntries: () => listAllForecastEntriesByAgent(DASHBOARD_AGENT_LABEL),
     sampleFixture: SAMPLE_FIXTURE_JSON,
+    promotionFixture: PROMOTION_FIXTURE_JSON,
   };
 }

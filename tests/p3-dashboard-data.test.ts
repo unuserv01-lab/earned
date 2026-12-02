@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defaultPolicy } from '../src/config/policy.default';
 import { SAMPLE_FIXTURE_JSON } from '../src/adapters/datasource/sampleFixtureData';
+import { PROMOTION_FIXTURE_JSON } from '../src/adapters/datasource/promotionFixtureData';
 import { KvsLicenseStore } from '../src/adapters/storage/kvsLicenseStore';
 import {
   InMemoryGateDecisionStore,
@@ -265,6 +266,7 @@ function testDeps(over: Partial<DashboardDeps> = {}): DashboardDeps {
     gateStore: new InMemoryGateDecisionStore(),
     listForecastEntries: async () => [],
     sampleFixture: SAMPLE_FIXTURE_JSON,
+    promotionFixture: PROMOTION_FIXTURE_JSON,
     ...over,
   };
 }
@@ -613,6 +615,94 @@ describe('backtest — SAMPLE fixture (T-74–T-76)', () => {
   });
 });
 
+describe('backtest — promotion demo fixture (T-127–T-130)', () => {
+  // The fixture: 25 SAMPLE tickets in three interleaved regimes
+  // (finals 3 / 8 / 21). The naive median sits between regimes and
+  // misses both extremes; the kNN estimator finds same-text
+  // neighbours. Values below are the REAL replay output (scratch
+  // run 2 Dec 2026, /tmp/run-promotion.mts), not hand-written.
+  it('T-127: promotion demo replays 24 of 25 SAMPLE tickets, first skipped NO_HISTORY', async () => {
+    const data = await getBacktestData(testDeps());
+    const p = data.promotion;
+    expect(p.result.nTotal).toBe(24);
+    expect(p.result.replayed).toBe(24);
+    expect(p.result.skipped).toBe(1);
+    expect(p.skippedIssues).toEqual([{ key: 'SAMPLE-P-A1', reason: 'NO_HISTORY' }]);
+    expect(p.tickets).toHaveLength(24);
+    expect(p.tickets.length + p.skippedIssues.length).toBe(25);
+    // Replay (resolved) order — round-robin A/C/E, not key order.
+    expect(p.tickets.map((t) => t.issueKey).slice(0, 6)).toEqual([
+      'SAMPLE-P-C2',
+      'SAMPLE-P-E3',
+      'SAMPLE-P-A4',
+      'SAMPLE-P-C5',
+      'SAMPLE-P-E6',
+      'SAMPLE-P-A7',
+    ]);
+    for (const t of p.tickets) {
+      expect(t.issueKey.startsWith('SAMPLE-P-')).toBe(true);
+    }
+  });
+
+  it('T-128: evaluateLicense genuinely promotes SHADOW → ASSISTED on the SAMPLE rows', async () => {
+    const data = await getBacktestData(testDeps());
+    const p = data.promotion;
+    // Gate numbers (real replay output): 17 hits of 24; naive 7 of 24.
+    expect(p.result.hitRate).toBeCloseTo(17 / 24, 10);
+    expect(p.result.naiveHitRate).toBeCloseTo(7 / 24, 10);
+    expect(p.result.brier).toBeCloseTo(0.14561296296296308, 10);
+    expect(p.result.wilsonLow).toBeCloseTo(wilsonLower(17 / 24, 24, defaultPolicy.evidence.wilsonZ), 10);
+    expect(p.result.bss).toBeCloseTo(1 - 0.14561296296296308 / ((17 / 24) * (7 / 24)), 10);
+    // All three ASSISTED gate checks pass — with margin, not by a hair:
+    // n 24 ≥ 20; Wilson low 0.542 vs naive 0.292; BSS 0.295 ≥ 0.
+    expect(p.gates).toHaveLength(3);
+    for (const g of p.gates) expect(g.pass).toBe(true);
+    expect(p.gates[0].value).toBe('24');
+    expect(p.gates[1].value).toBe('0.542 vs 0.292');
+    expect(p.gates[2].value).toBe('0.295');
+    // The verdict itself comes from evaluateLicense, not the test.
+    expect(p.license.level).toBe('ASSISTED');
+    expect(p.license.reason).toBe('PROMOTION_ASSISTED');
+    expect(p.license.n).toBe(24);
+    expect(p.license.nLive).toBe(0);
+    expect(p.license.agentId).toBe('earned-estimator');
+    expect(p.license.categoryId).toBe('story_point_estimation');
+  });
+
+  it('T-129: the runtime promotion fixture copy is deep-equal to fixtures/sample-project/promotion.json', () => {
+    const onDisk = JSON.parse(
+      readFileSync(join(process.cwd(), 'fixtures/sample-project/promotion.json'), 'utf8'),
+    ) as unknown;
+    expect(PROMOTION_FIXTURE_JSON).toEqual(onDisk);
+  });
+
+  it('T-130: promotion per-ticket rows are the replay’s own rows — golden values, replay order', async () => {
+    const data = await getBacktestData(testDeps());
+    const expected: Record<string, { points: number; confidence: number; hit: boolean; brier: number; naive: number; final: number }> = {
+      'SAMPLE-P-C2': { points: 3, confidence: 0.99, hit: false, brier: 0.9801, naive: 3, final: 8 },
+      'SAMPLE-P-E3': { points: 5, confidence: 0.99, hit: false, brier: 0.9801, naive: 5, final: 21 },
+      'SAMPLE-P-A10': { points: 3, confidence: 0.6, hit: true, brier: 0.16, naive: 8, final: 3 },
+      'SAMPLE-P-E12': { points: 21, confidence: 0.6, hit: true, brier: 0.16, naive: 8, final: 21 },
+    };
+    for (const t of data.promotion.tickets) {
+      const gold = expected[t.issueKey];
+      if (!gold) continue;
+      expect(t.points).toBe(gold.points);
+      expect(t.confidence).toBeCloseTo(gold.confidence, 10);
+      expect(t.finalPoints).toBe(gold.final);
+      expect(t.hit).toBe(gold.hit);
+      expect(t.brier).toBeCloseTo(gold.brier, 10);
+      expect(t.naivePoints).toBe(gold.naive);
+    }
+    // The table and the aggregates agree: 17 hits of 24, and the
+    // early misses are all in the first 9 tickets — the estimator
+    // locks on after that (last 15 tickets all hit).
+    expect(data.promotion.tickets.filter((t) => t.hit).length).toBe(17);
+    expect(data.promotion.result.hitRate).toBeCloseTo(17 / 24, 10);
+    expect(data.promotion.tickets.slice(9).every((t) => t.hit)).toBe(true);
+  });
+});
+
 describe('reality check (T-77–T-78)', () => {
   function resolvedEntry(
     issueKey: string,
@@ -856,8 +946,37 @@ describe('resolver shapes — exact contracts (T-81)', () => {
     expect(typeof licenses.licenses[0].reason).toBe('string');
 
     const backtest = await getBacktestData(deps);
-    expect(Object.keys(backtest).sort()).toEqual(['result', 'skippedIssues', 'source', 'tickets']);
+    // UPDATED 2 Dec 2026 (stage 1): BacktestData carries the
+    // promotion demo alongside the 8-row fixture — same shape, a
+    // separate SAMPLE fixture, computed never stored.
+    expect(Object.keys(backtest).sort()).toEqual([
+      'promotion',
+      'result',
+      'skippedIssues',
+      'source',
+      'tickets',
+    ]);
     expect(backtest.source).toBe('SAMPLE');
+    expect(Object.keys(backtest.promotion).sort()).toEqual([
+      'gates',
+      'license',
+      'result',
+      'skippedIssues',
+      'tickets',
+    ]);
+    expect(Object.keys(backtest.promotion.result).sort()).toEqual([
+      'brier',
+      'bss',
+      'ece',
+      'hitRate',
+      'nTotal',
+      'naiveHitRate',
+      'replayed',
+      'skipped',
+      'wilsonLow',
+    ]);
+    expect(backtest.promotion.license.level).toBe('ASSISTED');
+    expect(backtest.promotion.license.reason).toBe('PROMOTION_ASSISTED');
     expect(Object.keys(backtest.result).sort()).toEqual([
       'brier',
       'bss',

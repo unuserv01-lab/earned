@@ -20,7 +20,7 @@ import type { GateDecisionStore } from '../../adapters/storage/gateDecisionStore
 import type { LicenseStore } from '../../adapters/storage/licenseWriter';
 import { runBacktest } from '../backtest/runner';
 import { toResolved } from '../../handlers/resolve';
-import { computeEvidence } from '../licensing/evaluate';
+import { computeEvidence, evaluateLicense } from '../licensing/evaluate';
 import { ece } from '../scoring/calibration';
 import { spearman } from '../scoring/spearman';
 import type { GateDecision, License, LicenseEvent } from '../domain/types';
@@ -67,6 +67,31 @@ export interface BacktestData {
   // replay itself — never fabricated, never hand-written.
   tickets: BacktestTicket[];
   skippedIssues: Array<{ key: string; reason: string }>;
+  // Promotion demo (stage 1, 2 Dec 2026): a SECOND, separate SAMPLE
+  // fixture (~25 simulated tickets in three interleaved regimes)
+  // replayed through the same estimator. Its license is what
+  // evaluateLicense WOULD write if these SAMPLE rows were the
+  // agent's record — computed here, never stored, never a live row,
+  // never shown on the Licenses tab.
+  promotion: PromotionDemo;
+}
+
+// One gate check of the SHADOW → ASSISTED promotion, as displayed.
+// `value`/`needs` are pre-formatted display strings; the numbers
+// themselves live on promotion.result for tests to pin.
+export interface PromotionGate {
+  label: string;
+  value: string;
+  needs: string;
+  pass: boolean;
+}
+
+export interface PromotionDemo {
+  result: DashboardBacktestResult;
+  tickets: BacktestTicket[];
+  skippedIssues: Array<{ key: string; reason: string }>;
+  gates: PromotionGate[];
+  license: License;
 }
 
 export interface ApprovalsData {
@@ -90,6 +115,11 @@ export interface DashboardDeps {
   // runtime; the JSON file on disk in tests). Passed in so this
   // module never reads the filesystem.
   sampleFixture: unknown;
+  // Parsed promotion-demo fixture JSON (PROMOTION_FIXTURE_JSON in
+  // the Forge runtime; the JSON file on disk in tests). A separate,
+  // clearly labelled SAMPLE data set — never mixed with the 8-row
+  // fixture above and never with live data.
+  promotionFixture: unknown;
 }
 
 // Re-exported from ./decisions (a dependency-free module) so
@@ -221,11 +251,82 @@ export async function getBacktestData(deps: DashboardDeps): Promise<BacktestData
       ...(f.naivePoints !== undefined ? { naivePoints: f.naivePoints } : {}),
     };
   });
+  // Promotion demo: the same estimator, replayed over the separate
+  // promotion fixture (in-memory collector, never KVS). The license
+  // is evaluateLicense's real verdict on those SAMPLE rows from a
+  // SHADOW starting point — computed, never stored.
+  const promoCollected: ForecastEntry['row'][] = [];
+  const promo = await runBacktest({
+    source: createFixtureDataSource(parseFixtureIssues(deps.promotionFixture)),
+    save: async (_key, row) => {
+      promoCollected.push(row);
+    },
+    agentLabel: DASHBOARD_AGENT_LABEL,
+  });
+  const promoResult = computeBacktestMetrics(promoCollected, promo.replayed, promo.skipped);
+  const promoTickets: BacktestTicket[] = promoCollected.map((row) => {
+    const f = toResolved(row);
+    return {
+      issueKey: f.issueKey,
+      points: f.points,
+      confidence: f.confidence,
+      finalPoints: f.finalPoints,
+      hit: f.hit,
+      brier: f.brier,
+      ...(f.naivePoints !== undefined ? { naivePoints: f.naivePoints } : {}),
+    };
+  });
+  const promoLicense = evaluateLicense({
+    // Hypothetical starting point, never stored: epoch updatedAt
+    // marks it as not-a-real-row. The verdict (level + reason) is
+    // what the demo shows; the timestamp is not displayed.
+    current: {
+      agentId: DASHBOARD_AGENT_LABEL,
+      categoryId: DASHBOARD_CATEGORY_ID,
+      level: 'SHADOW',
+      n: 0,
+      nLive: 0,
+      updatedAt: new Date(0).toISOString(),
+    },
+    resolved: promoCollected.map(toResolved),
+    policy: defaultPolicy,
+    now: new Date(),
+  });
+  const fmt3 = (v: number | null): string =>
+    typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—';
+  const promotion: PromotionDemo = {
+    result: promoResult,
+    tickets: promoTickets,
+    skippedIssues: promo.skippedIssues,
+    gates: [
+      {
+        label: 'Resolved SAMPLE forecasts (n)',
+        value: String(promoResult.nTotal),
+        needs: `≥ ${defaultPolicy.evidence.minForAssisted}`,
+        pass: promoResult.nTotal >= defaultPolicy.evidence.minForAssisted,
+      },
+      {
+        label: 'Wilson low vs naive hit rate',
+        value: `${fmt3(promoResult.wilsonLow)} vs ${fmt3(promoResult.naiveHitRate)}`,
+        needs: 'Wilson low ≥ naive',
+        pass:
+          promoResult.naiveHitRate !== null && promoResult.wilsonLow >= promoResult.naiveHitRate,
+      },
+      {
+        label: 'Brier skill score (BSS)',
+        value: fmt3(promoResult.bss),
+        needs: `≥ ${defaultPolicy.evidence.bssMinForAssisted}`,
+        pass: promoResult.bss !== null && promoResult.bss >= defaultPolicy.evidence.bssMinForAssisted,
+      },
+    ],
+    license: promoLicense,
+  };
   return {
     result: computeBacktestMetrics(collected, replayed, skipped),
     source: 'SAMPLE',
     tickets,
     skippedIssues,
+    promotion,
   };
 }
 

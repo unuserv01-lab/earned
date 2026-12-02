@@ -1,0 +1,708 @@
+{
+  "estimateFieldId": "customfield_10016",
+  "marker": "SAMPLE",
+  "note": "SAMPLE — synthetic hand-written tickets for the SHADOW→ASSISTED promotion demo only. NOT real Jira data. See README.md.",
+  "project": "SAMPLE",
+  "issues": [
+    {
+      "key": "SAMPLE-P-A1",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-01T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login button misaligned on mobile",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-01T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix login button alignment"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-01T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C2",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-02T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search filters missing",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-02T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Add search filters"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-02T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E3",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-03T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export to spreadsheet missing",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-03T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Add export to spreadsheet"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-03T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A4",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-04T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login error text confusing",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-04T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix login error message"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-04T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C5",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-05T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search result ranking wrong",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-05T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix search result ranking"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-05T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E6",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-06T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export date format wrong",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-06T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix export date format"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-06T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A7",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-07T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login help tooltip wording",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-07T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Update login help text"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-07T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C8",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-08T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search placeholder text confusing",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-08T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Update search placeholder text"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-08T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E9",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-09T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export column picker confusing",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-09T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Update export column picker"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-09T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A10",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-10T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login session expires too fast",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-10T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix login session timeout"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-10T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C11",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-11T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search pagination broken",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-11T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix search pagination"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-11T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E12",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-12T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export large file timeout",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-12T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix export large file timeout"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-12T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A13",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-13T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo logout redirect loop",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-13T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix logout redirect loop"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-13T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C14",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-14T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search history not saved",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-14T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Add search history"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-14T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E15",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-15T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export scheduling not saved",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-15T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Add export scheduling"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-15T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A16",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-16T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login captcha refresh broken",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-16T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix login captcha refresh"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-16T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C17",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-17T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search autocomplete lag slow",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-17T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix search autocomplete lag"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-17T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E18",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-18T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export filter presets lost",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-18T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix export filter presets"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-18T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A19",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-19T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login footer links outdated",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-19T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Update login footer links"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-19T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C20",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-20T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search empty state wording",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-20T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Update search empty state"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-20T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E21",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-21T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export progress bar stuck",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-21T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Update export progress bar"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-21T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A22",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-22T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login avatar upload fails",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-22T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix login avatar upload"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-22T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-C23",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-23T09:00:00.000Z",
+        "customfield_10016": 8,
+        "description": "echo foxtrot search sort order ignored",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-23T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix search sort order"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-23T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "8"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-E24",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-24T09:00:00.000Z",
+        "customfield_10016": 21,
+        "description": "india juliett export row limit undocumented",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-24T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Fix export row limit"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-24T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "21"
+        }
+      ]
+    },
+    {
+      "key": "SAMPLE-P-A25",
+      "marker": "SAMPLE",
+      "fields": {
+        "created": "2026-11-25T09:00:00.000Z",
+        "customfield_10016": 3,
+        "description": "alpha bravo login error copy misleading",
+        "issuetype": {
+          "name": "Story"
+        },
+        "resolutiondate": "2026-11-25T12:00:00.000Z",
+        "status": {
+          "statusCategory": {
+            "key": "Done"
+          }
+        },
+        "summary": "Update login error copy"
+      },
+      "changelog": [
+        {
+          "created": "2026-11-25T09:05:00.000Z",
+          "field": "Story Points",
+          "fieldId": "customfield_10016",
+          "fromString": null,
+          "toString": "3"
+        }
+      ]
+    }
+  ]
+}
