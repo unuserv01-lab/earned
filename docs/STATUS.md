@@ -6,12 +6,13 @@ README stays product-only for judges. The 2 Dec ~02:30 snapshot of the
 section is preserved in git history (`README.md` at local commit
 `e6c6218`).
 
-**Current (2 Dec 2026, ~10:15 WIB):** `npm run ci` green, **238/238
+**Current (2 Dec 2026, ~10:26 WIB):** `npm run ci` green, **239/239
 tests** (two smoke tests, T-83/T-83b, went away with the smoke-harness
-removal in P5, commit `db57495`). Latest deploy: **v2.13.0** (dashboard
-styling fix). Remote GitHub `main` is `f4c91ee` (Devpost-draft SHA
-cleanup, 2 Dec ~10:05 WIB) — local HEAD is ahead with the styling fix;
-see the sync record adjacent to the repo.
+removal in P5, commit `db57495`; T-92 added for the Licenses table
+wrap fix). Latest deploy: **v2.14.0** (Licenses table wraps instead
+of truncating). Remote GitHub `main` is `610b1a6f` (dashboard styling
++ truncation fixes, 2 Dec ~10:24 WIB); see the sync record adjacent
+to the repo.
 
 ## Status
 
@@ -49,8 +50,8 @@ by new tests T-61–T-68, each verified FAIL before the fix. Full
 evidence: `docs/p2-live-verification-report.md`.
 
 P3 (dashboard) — BUILT, data layer LIVE-VERIFIED, rendered UI
-VERIFIED-live 2 Dec 10:04 (data), styling fix pending. Deploy v2.13.0,
-CI 238/238. Four tabs (Licenses, Backtest, Approvals, Reality Check)
+VERIFIED-live 2 Dec 10:04 (data), styling VERIFIED-live 2 Dec 10:26
+(screenshots). Deploy v2.14.0, CI 239/239. Four tabs (Licenses, Backtest, Approvals, Reality Check)
 with a real esbuild bundle and `@forge/bridge` 7.4.0. Live smoke
 `check=dashboard-data` (2 Dec ~00:40 WIB) returned live data for all
 four resolvers: Licenses shows the same SHADOW row as T-20 (n=2,
@@ -64,11 +65,15 @@ a live resolved forecast; TD-2 is a P0 row and is excluded by design).
 **The rendered dashboard UI was verified live 2 Dec 10:04** —
 screenshots show all four tabs rendering with live data. The same
 screenshots showed the CSS NOT applied (default serif font, plain tab
-buttons, Backtest cards stacked vertically); the fix (CSS moved to
+buttons, Backtest cards stacked vertically). The fix (CSS moved to
 `static/dashboard/style.css`, Licenses date columns split, Spearman
-label reworded) is deployed in v2.13.0 and awaits re-verification via
-browser screenshots. Do not claim the styling is fixed until then.
-Evidence: `docs/p3-build-log.md` (styling-fix entry).
+label reworded) deployed as v2.13.0, but its fixed-width table
+columns truncated Licenses values with ellipsis; that regression
+was fixed in v2.14.0 (table-layout auto, wrapping cells, regression
+test T-92). Browser re-capture 2 Dec 10:26 shows the styling applied
+on all four tabs and all 12 Licenses values fully readable — styling
+PASS written 2 Dec 10:26. Evidence: `docs/p3-build-log.md`
+(styling-fix + truncation-fix entries).
 
 P4 (gate writer + write paths + per-ticket backtest + 14-day test) —
 DONE, deploy v2.11.0, CI 240/240 at that deploy (tests T-97–T-124).
@@ -88,8 +93,8 @@ v2.11.0): License row unchanged (T-20 intact), backtest `tickets[]`
 8 rows live, Approvals still `[]` before any propose. The live
 approve path (new issue TD-5 + Rovo propose + Approve click) is still
 UNVERIFIED-live — it needs a browser session with Tuan signed in. The
-rendered UI is VERIFIED-live 2 Dec 10:04 (data); the styling fix
-(v2.13.0) awaits browser re-verification. The live AUTONOMOUS write path is
+rendered UI is VERIFIED-live 2 Dec 10:04 (data); the styling fix is
+VERIFIED-live 2 Dec 10:26 (screenshots, deploy v2.14.0). The live AUTONOMOUS write path is
 UNVERIFIED-live BY DESIGN (needs 15 live resolutions; manufacturing
 one would disturb T-20) and is verified by tests with live-shaped
 data plus the live ASSISTED path. Evidence:

@@ -531,3 +531,40 @@ development as **v2.13.0** (lint clean, no reindexing). Commits:
 UNVERIFIED-live until browser screenshots after this deploy show the
 styling applied. The re-check is the parent's browser capture, NOT a
 request to Tuan. Do not claim the styling works before then.
+
+## Truncation regression + fix (2 Dec ~10:24 WIB, deploy v2.14.0)
+
+**Found:** browser re-capture 2 Dec 10:16 showed the styling applied
+on all four tabs, BUT the Licenses main table truncated values with
+ellipsis ("earned...", "SHADC", "0...."). Cause (verified by reading
+the CSS, not guessed): v2.13.0 combined `table-layout: fixed` + 12
+explicit per-column widths + `overflow: hidden; text-overflow:
+ellipsis; white-space: nowrap` on every cell.
+
+**Fix:** `.lic-table` is now `table-layout: auto` (columns size to
+content); cells use `white-space: normal; overflow-wrap: anywhere;
+vertical-align: top`; the fixed widths are removed. The split "Last
+demotion" / "Updated" columns are untouched. `scripts/build-ui.mjs`
+now fails the build if `text-overflow: ellipsis` or `table-layout:
+fixed` ever returns to the CSS. New regression test T-92 pins the
+fix (CSS must contain `.lic-table--main` and `overflow-wrap:
+anywhere`, and must not contain `text-overflow: ellipsis`,
+`table-layout: fixed`, or `white-space: nowrap`).
+
+**Check:** headless Chromium layout measurement on the real
+`renderLicenses` output + real `style.css`: old CSS 4 overflowing
+cells, new CSS 0, table still 960px wide (fits the pane, no
+horizontal overflow).
+
+**CI + deploy:** `npm run ci` green, **239/239 tests**, build OK
+(258987 bytes, stamp `b1735eab1bd9`), check-manifest OK. Deployed to
+development as **v2.14.0**. Commits: `67108e0` (fix + test) +
+`ddaac08` (rebuilt bundle).
+
+**Styling PASS: WRITTEN 2 Dec 10:26.** Browser re-capture after
+v2.14.0 (hard refresh, 4 tabs) shows the styling applied on all
+four tabs and all 12 Licenses values fully readable, no ellipsis.
+One cosmetic note: narrow headers wrap mid-word ("Wilso n low",
+"Bri er") — readable, no information hidden. No version string is
+displayed on the dashboard itself, so the version is inferred from
+the fix being present after the hard refresh, not read off the page.

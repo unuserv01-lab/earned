@@ -111,17 +111,20 @@ Atlassian's own model — no external LLM is called by the app.
 - **Dashboard data layer verified live** (2 Dec ~00:40 WIB, deploy
   v2.10.0): the smoke check returned live licence, backtest,
   approvals and reality-check data for all four resolvers.
+- **Rendered dashboard UI verified live in Jira** (browser
+  screenshots 2 Dec 10:26, deploy v2.14.0): all four tabs render
+  with live data and the styling applied — sans-serif font, styled
+  tab buttons, Backtest metrics in a 5-card grid, Licenses date
+  columns split, Spearman label-first.
 - **Three live bugs found and fixed** during S4 verification
   (trigger dependency guard, a lowercase status key, P0 rows
   resolved-but-uncounted), each covered by a new test verified FAIL
   before the fix.
-- **Honest limits, stated plainly:** the rendered dashboard UI has
-  not yet been verified live in a browser (the data layer has); the
-  live AUTONOMOUS write path is unverified by design (it needs 15
-  live resolutions and manufacturing one would disturb the evidence
-  above); the backtest shown is SAMPLE fixture data, labelled as
-  such; the MCP bonus was cut after the OAuth code exchange failed
-  three times.
+- **Honest limits, stated plainly:** the live AUTONOMOUS write path
+  is unverified by design (it needs 15 live resolutions and
+  manufacturing one would disturb the evidence above); the backtest
+  shown is SAMPLE fixture data, labelled as such; the MCP bonus was
+  cut after the OAuth code exchange failed three times.
 
 ### Challenges
 
@@ -162,15 +165,7 @@ Atlassian's own model — no external LLM is called by the app.
 
 ## (c) Claims I could NOT verify from the repo — DO-NOT-USE until verified
 
-1. **Rendered dashboard UI works in Jira — STYLING ONLY.** The data
-   layer is verified live (P3 Step 6) and the rendered UI was
-   VERIFIED-live 2 Dec 10:04 (screenshots: all four tabs render with
-   live data). BUT the same screenshots showed the CSS not applied
-   (default serif font, plain tab buttons, Backtest cards stacked);
-   the styling fix is deployed in v2.13.0 and awaits re-verification
-   via browser screenshots. DO NOT claim "the dashboard styling
-   works" until the re-check shows the styling applied.
-2. **Any P4 behaviour as live.** The gate writer, `decideApproval`,
+1. **Any P4 behaviour as live.** The gate writer, `decideApproval`,
    ASSISTED write, AUTONOMOUS write, per-ticket backtest table and
    the 14-day end-to-end test are BUILT (deploy v2.11.0)
    and the data layer is live-verified (backtest `tickets[]` 8 rows
@@ -178,26 +173,27 @@ Atlassian's own model — no external LLM is called by the app.
    approve click on a real issue (needs TD-5 + browser session) and
    the rendered UI. DO NOT describe the approve click as verified
    until it runs live.
-3. **Live AUTONOMOUS write.** Unverified by design (needs 15 live
+2. **Live AUTONOMOUS write.** Unverified by design (needs 15 live
    resolutions; manufacturing one would disturb T-20). DO NOT claim
    an agent has ever written an estimate autonomously.
-4. **Backtest numbers as live evidence.** The backtest figures
+3. **Backtest numbers as live evidence.** The backtest figures
    (nTotal 8, hitRate 0.75, naiveHitRate 0.875, Brier 0.1925625,
    BSS −0.027) are SAMPLE fixture data. DO NOT present them as the
    agent's real performance.
-5. **MCP / "Best app with Atlassian MCP".** S6 failed (OAuth code
+4. **MCP / "Best app with Atlassian MCP".** S6 failed (OAuth code
    exchange failed 3×); the `rovo:mcp` module was REMOVED in P5.
    DO NOT claim the MCP bonus.
-6. **Any user count, adoption, prize, or production deployment.**
+5. **Any user count, adoption, prize, or production deployment.**
    Nothing in the repo evidences users, teams, or a production
    install. The two demo sites are development installs. DO NOT
    invent them.
-7. **Test count at submission time.** Re-checked 2 Dec ~10:00 WIB:
-   CI is 238/238 — two smoke tests (T-83/T-83b) went away with the
-   smoke-harness removal in P5. Re-check
+6. **Test count at submission time.** Re-checked 2 Dec ~10:24 WIB:
+   CI is 239/239 — two smoke tests (T-83/T-83b) went away with the
+   smoke-harness removal in P5; T-92 added for the Licenses table
+   wrap fix. Re-check
    `npm run ci` output before submitting and update the number if
    P5 changes add tests.
-8. **Remote GitHub state.** At drafting, the remote had not yet
+7. **Remote GitHub state.** At drafting, the remote had not yet
    received P3.
    UPDATE 2 Dec ~02:30 WIB: P4 done + MCP removed; remote still at
    the P2 state — P3/P4/P5 NOT pushed (parent pushes via browser).
@@ -207,10 +203,14 @@ Atlassian's own model — no external LLM is called by the app.
    locally; the sync record adjacent to the repo holds the current
    pushed head. DO NOT link to GitHub as the source of P2/P3/P4
    work until a push is verified.
-9. **Token validity at submission time.** The Atlassian API token
+   UPDATE 2 Dec ~10:24 WIB: remote now also has the dashboard
+   styling fixes (deploys v2.13.0 + v2.14.0, CI 239/239).
+8. **Token validity at submission time.** The Atlassian API token
    "muse-forge-2026-12-01" is valid to 8 Dec 2026 and rotation is a
    P5 step. DO NOT claim the deployment is maintained past that
    date until rotation is done.
-10. **Video/screenshots.** None exist yet. DO NOT reference a demo
-    video or dashboard screenshots until they are recorded from the
-    live app (another worker owns the video script).
+9. **Video/screenshots.** Dashboard screenshots exist (captured
+    from the live app 2 Dec 10:26, deploy v2.14.0). The demo video
+    does not exist yet. DO NOT reference a demo video until it is
+    recorded from the live app (another worker owns the video
+    script).
