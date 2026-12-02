@@ -5,7 +5,7 @@ Written 2 Dec 2026 from `docs/p2-live-verification-report.md`,
 `docs/p3-build-log.md`, `manifest.yml`, `docs/p4-plan.md`, and the
 current README. UPDATED 2 Dec ~02:30 WIB: P4 is DONE (deploy v2.11.0,
 data layer live-verified — see `docs/p4-build-log.md`), the `rovo:mcp`
-module is REMOVED (commit `38860b9`), and the proposed README "Status"
+module is REMOVED, and the proposed README "Status"
 section in §(a) below has been APPLIED to `README.md` with the P4/P5
 lines final. UPDATED 2 Dec ~10:00 WIB (Claude review fixes): SHADOW
 claim clarified in §(b); test count corrected to 238/238 (`npm run ci`
@@ -21,7 +21,7 @@ The README "Status" section proposed here was applied to `README.md`
 on 2 Dec ~02:30 WIB. On 2 Dec (Claude review fixes) the build-status
 section moved out of the README into `docs/STATUS.md`, so the README
 stays product-only for judges. The 02:30 snapshot of that section is
-preserved in git history (`README.md` at local commit `e6c6218`); its
+preserved in git history; its
 live successor is `docs/STATUS.md`. Do not re-add a status section to
 the README.
 
@@ -148,7 +148,7 @@ Atlassian's own model — no external LLM is called by the app.
 
 - Finish P5: rotate the API token (blocked — needs browser/Tuan)
   and record the demo video (script in `docs/p5-video-script.md`).
-  Smoke harness removal is DONE (commit `db57495`, deploy v2.12.0).
+  Smoke harness removal is DONE (deploy v2.12.0).
   P4 is done (gate writer, approve-to-write, AUTONOMOUS write
   path, per-ticket backtest table, 14-day end-to-end test — deploy
   v2.11.0; live approve path still needs a browser
@@ -183,27 +183,26 @@ Atlassian's own model — no external LLM is called by the app.
    BSS −0.027) are SAMPLE fixture data. DO NOT present them as the
    agent's real performance.
 5. **MCP / "Best app with Atlassian MCP".** S6 failed (OAuth code
-   exchange failed 3×); the `rovo:mcp` module was REMOVED in P5
-   (commit `38860b9`). DO NOT claim the MCP bonus.
+   exchange failed 3×); the `rovo:mcp` module was REMOVED in P5.
+   DO NOT claim the MCP bonus.
 6. **Any user count, adoption, prize, or production deployment.**
    Nothing in the repo evidences users, teams, or a production
    install. The two demo sites are development installs. DO NOT
    invent them.
 7. **Test count at submission time.** Re-checked 2 Dec ~10:00 WIB:
    CI is 238/238 — two smoke tests (T-83/T-83b) went away with the
-   smoke-harness removal in P5 (commit `db57495`). Re-check
+   smoke-harness removal in P5. Re-check
    `npm run ci` output before submitting and update the number if
    P5 changes add tests.
-8. **Remote GitHub state.** At drafting, local HEAD is `aab340c`
-   and the remote was last verified at `c6a8797` (P3 not pushed).
-   UPDATE 2 Dec ~02:30 WIB: local HEAD is now `38860b9` (P4 done +
-   MCP removed); remote still `c6a8797` — P3/P4/P5 NOT pushed
-   (parent pushes via browser). UPDATE 2 Dec ~10:00 WIB: remote is
-   now `e6d0626` — P3+P4+P5 snapshot-pushed 2 Dec ~09:29 WIB (plus
-   two deletions for the removed smoke files). The SHADOW/test-count
-   fixes in this draft are local commits on top of `e6c6218`, pushed
-   in the next snapshot; the sync record adjacent to the repo holds
-   the new head. DO NOT link to GitHub as the source of P2/P3/P4
+8. **Remote GitHub state.** At drafting, the remote had not yet
+   received P3.
+   UPDATE 2 Dec ~02:30 WIB: P4 done + MCP removed; remote still at
+   the P2 state — P3/P4/P5 NOT pushed (parent pushes via browser).
+   UPDATE 2 Dec ~10:00 WIB: remote now has the P3+P4+P5 snapshot
+   push (2 Dec ~09:29 WIB, plus two deletions for the removed smoke
+   files). The SHADOW/test-count fixes in this draft are committed
+   locally; the sync record adjacent to the repo holds the current
+   pushed head. DO NOT link to GitHub as the source of P2/P3/P4
    work until a push is verified.
 9. **Token validity at submission time.** The Atlassian API token
    "muse-forge-2026-12-01" is valid to 8 Dec 2026 and rotation is a
