@@ -225,6 +225,9 @@ Atlassian's own model — no external LLM is called by the app.
    styling fixes (deploys v2.13.0 + v2.14.0, CI 239/239).
    UPDATE 2 Dec ~10:35 WIB: remote now also has the polish round
    (deploy v2.15.0, CI 241/241).
+   UPDATE 2 Dec ~11:00 WIB: remote now also has the Licenses
+   value-break fix (deploy v2.16.0, CI 241/241) and the stage-1
+   promotion demo fixture (deploy v2.17.0, CI 247/247).
 8. **Token validity at submission time.** The Atlassian API token
    "muse-forge-2026-12-01" is valid to 8 Dec 2026 and rotation is a
    P5 step. DO NOT claim the deployment is maintained past that

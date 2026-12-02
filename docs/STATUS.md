@@ -13,9 +13,8 @@ wrap fix; T-125/T-126 added for the polish round; T-127–T-132 added
 for the stage-1 promotion demo fixture). Latest deploy:
 **v2.17.0** (promotion demo fixture: ~25-ticket SAMPLE backtest
 showing a genuine SHADOW → ASSISTED promotion). Remote GitHub
-`main` is `25ac5930` (Licenses value-break fix, 2 Dec ~10:44 WIB) — local
-HEAD is ahead with the promotion fixture; see the sync record adjacent
-to the repo.
+`main` is `239d7bef` (stage-1 promotion demo fixture, 2 Dec ~11:00 WIB).
+Local HEAD is in sync; see the sync record adjacent to the repo.
 
 ## Status
 
