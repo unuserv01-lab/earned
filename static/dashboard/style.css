@@ -1,0 +1,101 @@
+      * { box-sizing: border-box; }
+      body { font: 14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #172b4d; margin: 0; padding: 16px; background: #fff; }
+      h1.app-title { font-size: 20px; margin: 0 0 4px; }
+      p.app-lede { color: #44546f; margin: 0 0 16px; font-size: 12px; }
+      [hidden] { display: none !important; }
+      .tabs { display: flex; gap: 4px; border-bottom: 1px solid #dfe1e6; margin-bottom: 16px; }
+      .tabs button { border: 1px solid transparent; border-bottom: none; background: #f7f8f9; color: #44546f; font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 4px 4px 0 0; cursor: pointer; }
+      .tabs button[aria-selected="true"] { background: #fff; color: #172b4d; border-color: #dfe1e6; }
+      .tab-pane { max-width: 960px; }
+      .state { padding: 16px; border: 1px dashed #dfe1e6; border-radius: 3px; color: #6b778c; }
+      .state--error { border-color: #c9372c; color: #ae2e24; border-style: solid; }
+      .muted { color: #7a869a; }
+      .num { text-align: right; font-variant-numeric: tabular-nums; }
+      .badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+      .badge.SHADOW { background: #dfe1e6; color: #44546f; }
+      .badge.ASSISTED { background: #deebff; color: #0052cc; }
+      .badge.AUTONOMOUS { background: #e3fcef; color: #216e4e; }
+      .badge--allow { color: #1f845a; background: #dcfff1; }
+      .badge--reject { color: #ae2a19; background: #ffeceb; }
+      .badge--hold { color: #a54800; background: #fff3e0; }
+      .badge--shadow { color: #6e5dc6; background: #f3f0ff; }
+      /* Licenses */
+      .lic-tab h2, .pane-header h2 { font-size: 16px; margin: 0 0 4px; }
+      .lic-lede, .lic-sub, .pane-sub { color: #44546f; margin: 0 0 12px; font-size: 12px; }
+      .lic-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+      .lic-table th, .lic-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ebecf0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lic-table th { color: #44546f; font-weight: 600; background: #f7f8f9; }
+      .reason { color: #44546f; }
+      .lic-empty { color: #7a869a; font-size: 12px; padding: 8px 0; }
+      .lic-foot, .footnote { color: #7a869a; font-size: 11px; margin-top: 16px; border-top: 1px solid #ebecf0; padding-top: 8px; }
+      .lic-events { margin-top: 24px; }
+      .lic-events h3 { font-size: 14px; margin: 0 0 4px; }
+      /* Backtest */
+      .banner { padding: 10px 12px; border-radius: 3px; margin: 0 0 16px; border-left: 3px solid #ffc400; background: #fffae6; color: #172b4d; }
+      .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0 0 16px; }
+      .card { border: 1px solid #dfe1e6; border-radius: 6px; padding: 10px 12px; background: #f7f8f9; }
+      .card__label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b778c; margin: 0 0 4px; }
+      .card__value { font-size: 20px; font-weight: 600; color: #172b4d; margin: 0; }
+      .card__hint { font-size: 11px; color: #6b778c; margin: 4px 0 0; }
+      .bt-counts { color: #44546f; font-size: 12px; }
+      .bt-note { color: #6b778c; font-size: 12px; border: 1px dashed #dfe1e6; border-radius: 3px; padding: 10px 12px; }
+      /* Approvals */
+      .apv__title { font-size: 20px; margin: 0 0 4px; }
+      .apv__subtitle { color: #626f86; margin: 0 0 16px; }
+      .apv__group { margin: 0 0 24px; }
+      .apv__group-label { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+      .apv__group-hint { color: #626f86; font-size: 12px; margin: 0 0 8px; }
+      .apv__count { color: #626f86; font-weight: 400; }
+      .apv__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .apv__list .card { background: #f7f8f9; }
+      .apv__list--events .card { background: #fff; }
+      .card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+      .card__forecast { display: flex; flex-direction: column; }
+      .card__agent { font-weight: 600; font-family: ui-monospace, monospace; font-size: 12px; }
+      .card__reasons { margin: 8px 0; padding-left: 18px; color: #626f86; font-size: 12px; }
+      p.card__reasons { padding-left: 0; }
+      .card__metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 0; }
+      .metric { background: #fff; border: 1px solid #dfe1e6; border-radius: 4px; padding: 6px; }
+      .metric dt { color: #626f86; font-size: 11px; }
+      .metric__val { font-weight: 600; font-variant-numeric: tabular-nums; margin: 0; }
+      .card__ts { display: block; color: #626f86; font-size: 11px; margin-top: 8px; }
+      .card__actions { display: flex; gap: 8px; margin-top: 10px; }
+      .card__actions button { font: inherit; font-weight: 600; padding: 6px 12px; border-radius: 3px; cursor: pointer; border: 1px solid transparent; }
+      .btn--approve { background: #1f845a; color: #fff; }
+      .btn--reject { background: #fff; color: #ae2e24; border-color: #dfe1e6; }
+      .card__actions button[disabled] { opacity: 0.5; cursor: default; }
+      .apv__foot { color: #626f86; font-size: 12px; border-top: 1px solid #dfe1e6; padding-top: 8px; }
+      .apv__status--empty { color: #626f86; padding: 12px 0; }
+      /* Reality Check */
+      .rc-tab { max-width: 640px; }
+      .rc-header h1 { font-size: 20px; margin: 0 0 4px; }
+      .rc-sub { color: #44546f; margin: 0 0 16px; }
+      .rc-card { border: 1px solid #dfe1e6; border-radius: 8px; padding: 16px; background: #fff; margin-bottom: 12px; }
+      .rc-card--muted { background: #f7f8f9; }
+      .rc-card--warn { border-color: #e2b203; background: #fffdf5; }
+      .rc-card__title { font-size: 16px; margin: 0 0 8px; }
+      .rc-card__body { margin: 0 0 8px; }
+      .rc-card__meta { color: #44546f; margin: 0 0 12px; }
+      .rc-metric { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+      .rc-metric__value { font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .rc-metric__label { color: #44546f; }
+      .rc-explain summary { cursor: pointer; color: #0052cc; }
+      .rc-footnote { color: #6b778c; font-size: 12px; margin: 8px 0 0; }
+      .rc-footer { margin-top: 8px; }
+/* Licenses main table: 12 columns — explicit widths so the two date
+   columns ("Last demotion", "Updated") each fit a "2026-12-01 15:15"
+   timestamp instead of merging into one cell. Scoped to
+   .lic-table--main: the same .lic-table class is reused for the
+   5-column events table and the 7-column per-ticket table. */
+.lic-table--main th:nth-child(1), .lic-table--main td:nth-child(1) { width: 11%; }
+.lic-table--main th:nth-child(2), .lic-table--main td:nth-child(2) { width: 13%; }
+.lic-table--main th:nth-child(3), .lic-table--main td:nth-child(3) { width: 8%; }
+.lic-table--main th:nth-child(4), .lic-table--main td:nth-child(4) { width: 4%; }
+.lic-table--main th:nth-child(5), .lic-table--main td:nth-child(5) { width: 5%; }
+.lic-table--main th:nth-child(6), .lic-table--main td:nth-child(6) { width: 7%; }
+.lic-table--main th:nth-child(7), .lic-table--main td:nth-child(7) { width: 7%; }
+.lic-table--main th:nth-child(8), .lic-table--main td:nth-child(8) { width: 7%; }
+.lic-table--main th:nth-child(9), .lic-table--main td:nth-child(9) { width: 5%; }
+.lic-table--main th:nth-child(10), .lic-table--main td:nth-child(10) { width: 9%; }
+.lic-table--main th:nth-child(11), .lic-table--main td:nth-child(11) { width: 12%; }
+.lic-table--main th:nth-child(12), .lic-table--main td:nth-child(12) { width: 12%; }

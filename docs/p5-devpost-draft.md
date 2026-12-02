@@ -162,11 +162,14 @@ Atlassian's own model — no external LLM is called by the app.
 
 ## (c) Claims I could NOT verify from the repo — DO-NOT-USE until verified
 
-1. **Rendered dashboard UI works in Jira.** The data layer is
-   verified live (P3 Step 6), but no browser check has confirmed
-   the four tabs render, switch, and show the right rows. DO NOT
-   claim "the dashboard works" or show screenshots until the
-   browser check runs. (Owner sign-in required.)
+1. **Rendered dashboard UI works in Jira — STYLING ONLY.** The data
+   layer is verified live (P3 Step 6) and the rendered UI was
+   VERIFIED-live 2 Dec 10:04 (screenshots: all four tabs render with
+   live data). BUT the same screenshots showed the CSS not applied
+   (default serif font, plain tab buttons, Backtest cards stacked);
+   the styling fix is deployed in v2.13.0 and awaits re-verification
+   via browser screenshots. DO NOT claim "the dashboard styling
+   works" until the re-check shows the styling applied.
 2. **Any P4 behaviour as live.** The gate writer, `decideApproval`,
    ASSISTED write, AUTONOMOUS write, per-ticket backtest table and
    the 14-day end-to-end test are BUILT (deploy v2.11.0)

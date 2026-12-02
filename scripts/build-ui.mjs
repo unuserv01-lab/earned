@@ -18,9 +18,11 @@ const MIN_BYTES = 10 * 1024;
 // Build stamp: sha256 of the UI sources (first 12 hex chars), NOT a
 // timestamp — a timestamp would make every CI run rewrite app.js with
 // a new stamp and leave the tree dirty forever. The stamp changes
-// exactly when the UI source changes.
+// exactly when the UI source changes. style.css is a UI source too
+// (2 Dec 2026: the CSS moved out of index.html into its own file),
+// so a CSS-only change also re-stamps the bundle.
 const stampHash = createHash('sha256');
-for (const f of ['src/dashboard-ui/main.ts', 'src/dashboard-ui/render.ts']) {
+for (const f of ['src/dashboard-ui/main.ts', 'src/dashboard-ui/render.ts', 'static/dashboard/style.css']) {
   stampHash.update(readFileSync(new URL(`../${f}`, import.meta.url)));
 }
 const stamp = stampHash.digest('hex').slice(0, 12);
@@ -55,6 +57,22 @@ for (const id of TAB_IDS) {
   if (!shell.includes(id)) throw new Error(`dashboard shell missing tab id: ${id}`);
 }
 if (!shell.includes('app.js')) throw new Error('dashboard shell does not load app.js');
+// The dashboard CSS lives in its own file, linked from the shell:
+// Forge Custom UI does not apply the inline <style> block that used
+// to live in index.html (2 Dec 2026 — Tuan's screenshot review:
+// default serif font, plain tab buttons, Backtest cards stacked).
+// The build fails if the file or the link is missing.
+const cssPath = new URL('../static/dashboard/style.css', import.meta.url);
+const css = readFileSync(cssPath, 'utf8');
+if (css.length <= 1024) {
+  throw new Error(`dashboard style.css too small: ${css.length} bytes (expected > 1024)`);
+}
+if (!shell.includes('<link rel="stylesheet" href="./style.css" />')) {
+  throw new Error('dashboard shell does not link style.css');
+}
+if (!css.includes('.lic-table--main')) {
+  throw new Error('dashboard style.css missing the Licenses column widths');
+}
 if (!out.startsWith('/* EARNED dashboard build ')) {
   throw new Error('dashboard build missing build stamp header');
 }

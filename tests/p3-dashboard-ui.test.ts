@@ -97,7 +97,14 @@ describe('Licenses tab (T-85, T-86, T-90)', () => {
     expect(html).toContain('SHADOW');
     expect(html).toContain('need 18 more');
     expect(html).toContain('2026-12-01 15:15');
-    expect(html).toContain('— · 2026-12-01 15:15');
+    // Last demotion and Updated are separate columns (2 Dec 2026:
+    // the merged "Last demotion · Updated" header crowded both values
+    // into one cell).
+    expect(html).toContain('<th scope="col">Last demotion</th>');
+    expect(html).toContain('<th scope="col">Updated</th>');
+    expect(html).toContain('<td>—</td>');
+    expect(html).toContain('<td>2026-12-01 15:15</td>');
+    expect(html).not.toContain('Last demotion · Updated');
     expect(html).not.toContain('null');
     expect(html).not.toContain('undefined');
     // Event history below the table, with evidence.
@@ -108,8 +115,9 @@ describe('Licenses tab (T-85, T-86, T-90)', () => {
   it('T-86: a license WITH lastDemotionAt renders the demotion date', () => {
     const row = { ...liveT20Row(), lastDemotionAt: '2026-11-20T09:30:00.000Z' };
     const html = renderLicenses({ licenses: [row], events: [] });
-    expect(html).toContain('2026-11-20 09:30 · 2026-12-01 15:15');
-    expect(html).not.toContain('— · 2026-12-01 15:15');
+    expect(html).toContain('<td>2026-11-20 09:30</td>');
+    expect(html).toContain('<td>2026-12-01 15:15</td>');
+    expect(html).not.toContain('<td>—</td>');
   });
 
   it('T-85b: empty licenses renders the empty state, not a blank tab', () => {
@@ -243,6 +251,11 @@ describe('Reality Check tab (T-89, T-91)', () => {
     const html = renderRealityCheck(data);
     expect(html).toContain('—');
     expect(html).toContain(data.note);
+    // Label first, then value: "Spearman (provisional): —" (2 Dec 2026
+    // styling review — the old "— Spearman (provisional)" read as a
+    // bare dash followed by a label).
+    expect(html).toContain('Spearman (provisional):');
+    expect(html.indexOf('Spearman (provisional):')).toBeLessThan(html.indexOf('—</span>'));
     // Weak-signal note: n < 10.
     expect(html).toContain('Weak signal — fewer than 10 resolved points.');
   });
@@ -255,6 +268,7 @@ describe('Reality Check tab (T-89, T-91)', () => {
       note: 'Spearman rank correlation between agent points and final values over 12 resolved live forecasts.',
     });
     expect(html).toContain('+0.80');
+    expect(html).toContain('Spearman rank correlation:');
     expect(html).toContain('Based on <strong>12</strong> resolved forecasts.');
     expect(html).not.toContain('Weak signal');
   });

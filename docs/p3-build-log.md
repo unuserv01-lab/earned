@@ -490,3 +490,44 @@ Screenshots per tab, for the demo video.
 - `fec5072` + `1f69948` index-creating fallback fix + tests T-93–T-96
   (CI green 214/214)
 - (this log entry — see `git log` for the SHA)
+
+### Styling fix — 2 Dec 2026 ~10:05–10:20 WIB (deploy v2.13.0)
+
+**Evidence (Tuan's review, 2 Dec 10:04, of the four dashboard
+screenshots delivered 10:00):** data live OK on all four tabs, BUT the
+CSS is not applied — default serif font, plain tab buttons, Backtest
+metric cards stacked vertically instead of in a grid. The Licenses
+header "Last demotion · Updated" renders as one merged cell, and the
+Reality Check line reads "— Spearman (provisional)".
+
+**ASSUMPTION (UNVERIFIED — recorded, not proven):** Forge Custom UI
+blocks the inline `<style>` block in `static/dashboard/index.html`.
+The fix below follows from that assumption; if the re-check still
+shows unstyled UI, the assumption is wrong and the cause must be
+re-investigated (e.g. resource path, CSP, or a stale deploy).
+
+**Fix:**
+- CSS moved verbatim from `index.html` into
+  `static/dashboard/style.css`, loaded with
+  `<link rel="stylesheet" href="./style.css" />`. `scripts/build-ui.mjs`
+  now verifies `style.css` exists (>1 KB, carries the Licenses column
+  widths) and the `<link>` is present in `index.html`, failing the
+  build otherwise; `style.css` also joined the build-stamp hash inputs.
+- Licenses table: "Last demotion" and "Updated" are now two separate
+  columns (header + row cells), with explicit per-column widths scoped
+  to `.lic-table--main` (12% each for the two date columns, so a
+  "2026-12-01 15:15" timestamp fits).
+- Reality Check: the metric line is now label-first —
+  "Spearman (provisional): —" (was "— Spearman (provisional)").
+- Tests: T-85/T-86 updated in place to the split cells, T-91 pins the
+  label-first order (no new tests; count stays 238/238).
+
+**CI + deploy:** `npm run ci` green, **238/238 tests**, build OK
+(258987 bytes, stamp `756fddc40f7e`), check-manifest OK. Deployed to
+development as **v2.13.0** (lint clean, no reindexing). Commits:
+`2fc78a1` (UI code) + `4f4b52e` (rebuilt bundle).
+
+**Styling PASS: NOT WRITTEN.** The fix is deployed but styling is
+UNVERIFIED-live until browser screenshots after this deploy show the
+styling applied. The re-check is the parent's browser capture, NOT a
+request to Tuan. Do not claim the styling works before then.

@@ -1,4 +1,4 @@
-/* EARNED dashboard build 9dfdb0fe29e8 */
+/* EARNED dashboard build 756fddc40f7e */
 "use strict";
 (() => {
   var __create = Object.create;
@@ -6208,7 +6208,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
       <td class="num">${fmtNum(l.brier, 4)}</td>
       <td class="num">${fmtNum(l.bss)}</td>
       <td class="reason" title="${escapeHtml(l.reason ?? "")}">${escapeHtml(reasonText(l.reason))}</td>
-      <td>${demotion} \xB7 ${fmtDate(l.updatedAt)}</td>
+      <td>${demotion}</td><td>${fmtDate(l.updatedAt)}</td>
     </tr>`;
   }
   function licenseEventRow(e) {
@@ -6221,13 +6221,13 @@ Please see https://iframe-resizer.com/upgrade for more details.
     </tr>`;
   }
   function renderLicenses(data) {
-    const table = data.licenses.length === 0 ? `<p class="lic-empty">No licenses yet. Agents appear here once they start in SHADOW.</p>` : `<table class="lic-table">
+    const table = data.licenses.length === 0 ? `<p class="lic-empty">No licenses yet. Agents appear here once they start in SHADOW.</p>` : `<table class="lic-table lic-table--main">
       <thead><tr>
         <th scope="col">Agent</th><th scope="col">Category</th><th scope="col">Level</th>
         <th scope="col" class="num">n</th><th scope="col" class="num">n live</th>
         <th scope="col" class="num">Hit rate</th><th scope="col" class="num">Wilson low</th>
         <th scope="col" class="num">Brier</th><th scope="col" class="num">BSS</th>
-        <th scope="col">Reason</th><th scope="col">Last demotion \xB7 Updated</th>
+        <th scope="col">Reason</th><th scope="col">Last demotion</th><th scope="col">Updated</th>
       </tr></thead>
       <tbody>${data.licenses.map(licenseRow).join("")}</tbody>
     </table>`;
@@ -6359,8 +6359,8 @@ Please see https://iframe-resizer.com/upgrade for more details.
     const valueLabel = data.n < 10 ? "Spearman (provisional)" : "Spearman rank correlation";
     return `<section class="rc-tab" aria-labelledby="rc-title">${head}
     <div class="rc-card${data.n < 10 ? " rc-card--warn" : ""}">
-      <div class="rc-metric"><span class="rc-metric__value">${fmtSpearman(data.spearman)}</span>
-      <span class="rc-metric__label">${valueLabel}</span></div>
+      <div class="rc-metric"><span class="rc-metric__label">${valueLabel}:</span>
+      <span class="rc-metric__value">${fmtSpearman(data.spearman)}</span></div>
       <p class="rc-card__body">${escapeHtml(data.note)}</p>
       <p class="rc-card__meta">Based on <strong>${data.n}</strong> resolved forecast${data.n === 1 ? "" : "s"}.</p>
       ${weak}
