@@ -2,7 +2,7 @@
 // (freeze doc §2.5): evaluateLicense(input: EvaluateInput): License and
 // gate(forecast, license, proven): GateDecision.
 //
-// Decisions recorded in docs/p1-build-log.md:
+// Design decisions:
 // - D-P1-2: keep the frozen signature; blueprint {level, status, evidence,
 //   reason} is implemented inside the frozen License shape (level +
 //   evidence numbers). The verdict is derivable from (old level, new
@@ -298,12 +298,20 @@ function lower(level: Level): Level {
   return level === 'AUTONOMOUS' ? 'ASSISTED' : 'SHADOW';
 }
 
+// BSS is undefined at extreme hit rates (reference Brier near zero). A
+// near-perfect record then rests on the Wilson-vs-naive check alone; a
+// near-zero record never passes.
+function passesBss(ev: Evidence, min: number): boolean {
+  if (ev.bss !== null) return ev.bss >= min;
+  return ev.hitRate !== null && ev.hitRate >= 0.95;
+}
+
 function passesAssisted(ev: Evidence, policy: Policy): boolean {
   return (
     ev.nTotal >= policy.evidence.minForAssisted &&
     ev.naiveHitRate !== null &&
     ev.wilsonLow >= ev.naiveHitRate &&
-    (ev.bss ?? -Infinity) >= policy.evidence.bssMinForAssisted
+    passesBss(ev, policy.evidence.bssMinForAssisted)
   );
 }
 
@@ -312,7 +320,7 @@ function passesAutonomous(ev: Evidence, policy: Policy): boolean {
     ev.nLive >= policy.evidence.minLiveForAutonomous &&
     ev.naiveHitRate !== null &&
     ev.wilsonLow >= ev.naiveHitRate + policy.evidence.naiveMarginAutonomous &&
-    (ev.bss ?? -Infinity) >= policy.evidence.bssMinForAutonomous
+    passesBss(ev, policy.evidence.bssMinForAutonomous)
   );
 }
 
@@ -391,11 +399,9 @@ export function evaluateLicense(input: EvaluateInput): License {
   const last10 = liveSorted.slice(-policy.evidence.demotionWindow);
   if (current.level !== 'SHADOW' && last10.length === policy.evidence.demotionWindow) {
     const r10 = last10.filter((f) => f.hit).length / last10.length;
-    if (r10 > 0.05 && r10 < 0.95) {
-      const meanBrier10 = last10.reduce((sum, f) => sum + f.brier, 0) / last10.length;
-      if (meanBrier10 >= r10 * (1 - r10)) {
-        return nextLicense(current, lower(current.level), ev, now, 'DEMOTION_BRIER');
-      }
+    const meanBrier10 = last10.reduce((sum, f) => sum + f.brier, 0) / last10.length;
+    if (r10 <= 0.05 || (r10 < 0.95 && meanBrier10 >= r10 * (1 - r10))) {
+      return nextLicense(current, lower(current.level), ev, now, 'DEMOTION_BRIER');
     }
     // Degenerate window (r10 ≤ 0.05 or ≥ 0.95): BSS is n/a (§3.4), so no
     // demotion is inferred (D-P1-9).
