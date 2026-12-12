@@ -1,8 +1,8 @@
-# EARNED — Forge app manifest (P0 skeleton)
+# EARNED — Forge app manifest
 # Sources: developer.atlassian.com manifest references for rovo:agent,
 # action, webtrigger; blueprint §10.4 (sketch, adapted to the
 # verified syntax). The `smoke` webtrigger was a P0-only test harness,
-# REMOVED in P5 before submission (see docs/p0-smoke-report.md).
+# REMOVED in P5 before submission.
 # The `smoke` KVS entity stays: production onIssueUpdated still
 # writes trigger markers into it.
 # P5: `rovo:mcp` removed (S6 was CUT 30 Nov — OAuth code exchange failed
