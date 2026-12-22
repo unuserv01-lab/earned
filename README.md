@@ -12,7 +12,7 @@ An agent proposes an estimate, states its confidence, and builds a track record 
 - **Category:** Apps for Software Teams
 - **Bonus category:** Best Agents — Rovo
 - **Platform:** Atlassian Forge, Jira and Rovo
-- **Demo video:** `<PASTE YOUTUBE LINK>`
+- **Demo video:** `https://youtube.com/shorts/6GckUk3sIrM`
 - **Installation:** See [Installation and setup](#installation-and-setup)
 
 ---
