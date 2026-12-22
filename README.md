@@ -12,7 +12,7 @@ An agent proposes an estimate, states its confidence, and builds a track record 
 - **Category:** Apps for Software Teams
 - **Bonus category:** Best Agents — Rovo
 - **Platform:** Atlassian Forge, Jira and Rovo
-- **Demo video:** `https://youtube.com/shorts/6GckUk3sIrM`
+- **Demo video:** https://youtube.com/shorts/6GckUk3sIrM
 - **Installation:** See [Installation and setup](#installation-and-setup)
 
 ---
@@ -33,7 +33,7 @@ The permission to act can be earned. It can also be lost.
 
 The EARNED Estimator is a Rovo agent that proposes Story Points for a Jira issue and provides a confidence score.
 
-Before an estimate reaches the issue, EARNED records the forecast, seals its outcome contract and evaluates whether the agent may write.
+Before an estimate reaches the issue, EARNED records the forecast and its hashed outcome contract, then evaluates whether the agent may write.
 
 The agent's licence determines the level of human oversight required.
 
@@ -77,7 +77,7 @@ The session demonstrated a complete human-approved write to a Jira issue.
 - EARNED wrote the estimate to the Jira issue.
 - The issue reached Done.
 
-### What remained unverified in this session
+### Licence after this session
 
 The Licenses view remained unchanged after TD-7 reached Done.
 
@@ -95,13 +95,11 @@ A user asks the EARNED Estimator to estimate a Jira issue.
 
 The agent returns a proposed Story Points value and a confidence score.
 
-### 2. Seal the forecast
+### 2. Record the forecast
 
 EARNED records the forecast before writing an estimate to the issue.
 
-A hashed outcome contract defines how the forecast will be evaluated.
-
-The contract establishes the evaluation rules in advance.
+A hashed outcome contract defines how the forecast will be evaluated. The hash records the rules in advance, so the scoring rule cannot be changed after the outcome is known.
 
 ### 3. Evaluate the gate
 
@@ -327,6 +325,7 @@ Use a development site with the required Jira and Rovo configuration.
 - A live AUTONOMOUS track record has not been demonstrated.
 - The TD-7 session did not show an updated score or licence change.
 - Backtest results use labeled SAMPLE data.
+- Known limitation: scoring visibility is limited — after TD-7 the Licenses view showed no update, so a scoring change may not be visible immediately in the dashboard.
 
 ---
 
